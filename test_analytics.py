@@ -565,11 +565,544 @@ def test_full_dataset():
             "Complete product frequencies test"
         )
 
+        # Execute full dataset activity tests
+        # 执行完整数据集活跃度测试
+        test_full_activity(
+            analytics,
+            cleaned_data
+        )
+
         print("\nAll full dataset tests passed.")
+
 
     finally:
 
         db_manager.close()
+
+
+# ==================================================
+# Part 3: Small Activity Dataset Tests
+# 第三部分：小型活跃度数据集测试
+# ==================================================
+
+def test_small_activity():
+
+    print("\n========== Small Activity Tests ==========")
+
+    db_manager = DatabaseManager(":memory:")
+
+    try:
+
+        db_manager.connect()
+        db_manager.create_tables()
+        db_manager.create_indexes()
+
+        repository = BasketRepository(
+            db_manager.connection
+        )
+
+        analytics = BasketAnalytics(
+            db_manager.connection
+        )
+
+        # ==============================================
+        # Test 1: Empty Database
+        # 测试1：空数据库
+        # ==============================================
+
+        print("\n--- Test 1: Empty Activity Data ---")
+
+        check_result(
+            analytics.get_most_active_members() == []
+            and analytics.get_daily_activity() == []
+            and analytics.get_monthly_activity() == [],
+            "Empty activity data test"
+        )
+
+        # Prepare test data across different years and months
+        # 准备跨年份和月份的测试数据
+        test_data = [
+            (1001, "2014-12-31", "whole milk"),
+            (1001, "2014-12-31", "whole milk"),
+            (1001, "2014-12-31", "bread"),
+            (1001, "2015-01-01", "bread"),
+            (1002, "2015-01-01", "apple"),
+            (1002, "2015-01-03", "apple")
+        ]
+
+        for member_id, date, item_name in test_data:
+
+            repository.add_record(
+                member_id,
+                date,
+                item_name
+            )
+
+        new_id = repository.add_record(
+            1003,
+            "2015-01-01",
+            "soda"
+        )
+
+        # ==============================================
+        # Test 2: Most Active Members
+        # 测试2：最活跃会员
+        # ==============================================
+
+        print("\n--- Test 2: Most Active Members ---")
+
+        expected_members = [
+            (1001, 2, 4),
+            (1002, 2, 2),
+            (1003, 1, 1)
+        ]
+
+        active_members = (
+            analytics.get_most_active_members()
+        )
+
+        print("Active members:", active_members)
+
+        check_result(
+            active_members == expected_members
+
+            and analytics.get_most_active_members(2)
+            == expected_members[:2]
+
+            and analytics.get_most_active_members(100)
+            == expected_members,
+
+            "Most active members test"
+        )
+
+        # ==============================================
+        # Test 3: Daily Activity
+        # 测试3：每日购买趋势
+        # ==============================================
+
+        print("\n--- Test 3: Daily Activity ---")
+
+        expected_daily = [
+            ("2014-12-31", 1, 3),
+            ("2015-01-01", 3, 3),
+            ("2015-01-03", 1, 1)
+        ]
+
+        daily_activity = analytics.get_daily_activity()
+
+        print("Daily activity:", daily_activity)
+
+        check_result(
+            daily_activity == expected_daily,
+            "Daily activity test"
+        )
+
+        # ==============================================
+        # Test 4: Monthly Activity
+        # 测试4：每月购买趋势
+        # ==============================================
+
+        print("\n--- Test 4: Monthly Activity ---")
+
+        expected_monthly = [
+            ("2014-12", 1, 3),
+            ("2015-01", 4, 4)
+        ]
+
+        monthly_activity = (
+            analytics.get_monthly_activity()
+        )
+
+        print("Monthly activity:", monthly_activity)
+
+        check_result(
+            monthly_activity == expected_monthly,
+            "Monthly activity test"
+        )
+
+        # ==============================================
+        # Test 5: Invalid Result Limits
+        # 测试5：无效结果数量
+        # ==============================================
+
+        print("\n--- Test 5: Invalid Activity Limits ---")
+
+        invalid_limits = [
+            -1,
+            0,
+            "10",
+            2.5,
+            True,
+            None
+        ]
+
+        for limit in invalid_limits:
+
+            try:
+
+                analytics.get_most_active_members(limit)
+
+            except ValueError as error:
+
+                print("Validation message:", error)
+
+            else:
+
+                raise RuntimeError(
+                    "Invalid activity limit test failed."
+                )
+
+        check_result(
+            analytics.get_most_active_members()
+            == expected_members,
+            "Invalid activity limit test"
+        )
+
+        # ==============================================
+        # Test 6: Activity After CRUD Operations
+        # 测试6：CRUD操作后的活跃度分析
+        # ==============================================
+
+        print("\n--- Test 6: Activity After CRUD ---")
+
+        # Move the record to another month
+        # 将购买记录移动到另一个月份
+        repository.update_record(
+            new_id,
+            1003,
+            "2015-02-01",
+            "soda"
+        )
+
+        expected_updated_daily = [
+            ("2014-12-31", 1, 3),
+            ("2015-01-01", 2, 2),
+            ("2015-01-03", 1, 1),
+            ("2015-02-01", 1, 1)
+        ]
+
+        expected_updated_monthly = [
+            ("2014-12", 1, 3),
+            ("2015-01", 3, 3),
+            ("2015-02", 1, 1)
+        ]
+
+        check_result(
+            analytics.get_daily_activity()
+            == expected_updated_daily
+
+            and analytics.get_monthly_activity()
+            == expected_updated_monthly
+
+            and analytics.get_most_active_members()
+            == expected_members,
+
+            "Activity after update test"
+        )
+
+        # Delete the purchase record
+        # 删除购买记录
+        repository.delete_record(new_id)
+
+        expected_deleted_daily = [
+            ("2014-12-31", 1, 3),
+            ("2015-01-01", 2, 2),
+            ("2015-01-03", 1, 1)
+        ]
+
+        expected_deleted_monthly = [
+            ("2014-12", 1, 3),
+            ("2015-01", 3, 3)
+        ]
+
+        expected_deleted_members = [
+            (1001, 2, 4),
+            (1002, 2, 2)
+        ]
+
+        check_result(
+            analytics.get_daily_activity()
+            == expected_deleted_daily
+
+            and analytics.get_monthly_activity()
+            == expected_deleted_monthly
+
+            and analytics.get_most_active_members()
+            == expected_deleted_members,
+
+            "Activity after delete test"
+        )
+
+        print("\nAll small activity tests passed.")
+
+    finally:
+
+        db_manager.close()
+
+
+# ==================================================
+# Part 4: Full Dataset Activity Tests
+# 第四部分：完整数据集活跃度测试
+# ==================================================
+
+def test_full_activity(analytics, cleaned_data):
+
+    print("\n========== Full Dataset Activity Tests ==========")
+
+    # Store independent activity statistics
+    # 保存独立计算的活跃度统计结果
+    member_activity = {}
+    daily_activity = {}
+    monthly_activity = {}
+
+    # Calculate expected results using Python
+    # 使用Python独立计算预期结果
+    for member_id, date, basket_id in zip(
+        cleaned_data["Member_number"],
+        cleaned_data["Date"],
+        cleaned_data["Basket_ID"]
+    ):
+
+        day = date.strftime("%Y-%m-%d")
+        month = date.strftime("%Y-%m")
+
+        # Initialise member statistics
+        # 初始化会员统计
+        if member_id not in member_activity:
+
+            member_activity[member_id] = [
+                set(),
+                0
+            ]
+
+        # Add basket ID and purchase count
+        # 添加购物篮编号并累计购买记录数量
+        member_activity[member_id][0].add(basket_id)
+        member_activity[member_id][1] += 1
+
+        # Initialise daily statistics
+        # 初始化每日统计
+        if day not in daily_activity:
+
+            daily_activity[day] = [
+                set(),
+                0
+            ]
+
+        daily_activity[day][0].add(basket_id)
+        daily_activity[day][1] += 1
+
+        # Initialise monthly statistics
+        # 初始化每月统计
+        if month not in monthly_activity:
+
+            monthly_activity[month] = [
+                set(),
+                0
+            ]
+
+        monthly_activity[month][0].add(basket_id)
+        monthly_activity[month][1] += 1
+
+    # ==============================================
+    # Test 1: Most Active Members
+    # 测试1：完整数据集会员活跃度
+    # ==============================================
+
+    print("\n--- Test 1: Full Member Activity ---")
+
+    expected_members = []
+
+    for member_id in member_activity:
+
+        basket_count = len(
+            member_activity[member_id][0]
+        )
+
+        purchase_count = member_activity[member_id][1]
+
+        expected_members.append((
+            member_id,
+            basket_count,
+            purchase_count
+        ))
+
+    # Sort independently for verification
+    # 独立排序用于验证
+    expected_members = sorted(
+        expected_members,
+        key=lambda record: (
+            -record[1],
+            -record[2],
+            record[0]
+        )
+    )
+
+    actual_members = analytics.get_most_active_members(
+        len(expected_members)
+    )
+
+    print("Top 10 active members:")
+
+    for member_id, baskets, purchases in actual_members[:10]:
+
+        print(
+            "Member:", member_id,
+            "| Baskets:", baskets,
+            "| Purchases:", purchases
+        )
+
+    total_member_baskets = sum(
+        record[1] for record in actual_members
+    )
+
+    total_member_purchases = sum(
+        record[2] for record in actual_members
+    )
+
+    check_result(
+        actual_members == expected_members
+
+        and analytics.get_most_active_members()
+        == expected_members[:10]
+
+        and total_member_baskets
+        == cleaned_data["Basket_ID"].nunique()
+
+        and total_member_purchases
+        == len(cleaned_data),
+
+        "Full member activity test"
+    )
+
+    # ==============================================
+    # Test 2: Daily Activity
+    # 测试2：完整数据集每日购买趋势
+    # ==============================================
+
+    print("\n--- Test 2: Full Daily Activity ---")
+
+    expected_daily = []
+
+    for day in daily_activity:
+
+        basket_count = len(
+            daily_activity[day][0]
+        )
+
+        purchase_count = daily_activity[day][1]
+
+        expected_daily.append((
+            day,
+            basket_count,
+            purchase_count
+        ))
+
+    expected_daily = sorted(
+        expected_daily,
+        key=lambda record: record[0]
+    )
+
+    actual_daily = analytics.get_daily_activity()
+
+    print("Number of active days:", len(actual_daily))
+    print("First five daily results:")
+
+    for day, baskets, purchases in actual_daily[:5]:
+
+        print(
+            day,
+            "| Baskets:", baskets,
+            "| Purchases:", purchases
+        )
+
+    total_daily_baskets = sum(
+        record[1] for record in actual_daily
+    )
+
+    total_daily_purchases = sum(
+        record[2] for record in actual_daily
+    )
+
+    print("Total daily baskets:", total_daily_baskets)
+    print("Total daily purchases:", total_daily_purchases)
+
+    check_result(
+        actual_daily == expected_daily
+
+        and total_daily_baskets
+        == cleaned_data["Basket_ID"].nunique()
+
+        and total_daily_purchases
+        == len(cleaned_data),
+
+        "Full daily activity test"
+    )
+
+    # ==============================================
+    # Test 3: Monthly Activity
+    # 测试3：完整数据集每月购买趋势
+    # ==============================================
+
+    print("\n--- Test 3: Full Monthly Activity ---")
+
+    expected_monthly = []
+
+    for month in monthly_activity:
+
+        basket_count = len(
+            monthly_activity[month][0]
+        )
+
+        purchase_count = monthly_activity[month][1]
+
+        expected_monthly.append((
+            month,
+            basket_count,
+            purchase_count
+        ))
+
+    expected_monthly = sorted(
+        expected_monthly,
+        key=lambda record: record[0]
+    )
+
+    actual_monthly = analytics.get_monthly_activity()
+
+    print("Number of active months:", len(actual_monthly))
+
+    for month, baskets, purchases in actual_monthly:
+
+        print(
+            month,
+            "| Baskets:", baskets,
+            "| Purchases:", purchases
+        )
+
+    total_monthly_baskets = sum(
+        record[1] for record in actual_monthly
+    )
+
+    total_monthly_purchases = sum(
+        record[2] for record in actual_monthly
+    )
+
+    print("Total monthly baskets:", total_monthly_baskets)
+    print("Total monthly purchases:", total_monthly_purchases)
+
+    check_result(
+        actual_monthly == expected_monthly
+
+        and total_monthly_baskets
+        == cleaned_data["Basket_ID"].nunique()
+
+        and total_monthly_purchases
+        == len(cleaned_data),
+
+        "Full monthly activity test"
+    )
+
+    print("\nAll full dataset activity tests passed.")
 
 
 # ==================================================
@@ -586,7 +1119,7 @@ def main():
     try:
 
         test_small_dataset()
-
+        test_small_activity()
         test_full_dataset()
 
         print("\n==========================================")

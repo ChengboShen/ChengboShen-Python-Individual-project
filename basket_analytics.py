@@ -8,8 +8,6 @@ class BasketAnalytics:
 
     def __init__(self, connection):
 
-        # Validate the database connection
-        # 验证数据库连接
         if connection is None:
 
             raise ValueError(
@@ -41,13 +39,10 @@ class BasketAnalytics:
 
             cursor.close()
 
-    # --------------------------------------------------
-    # Validate Result Limit
-    # 验证查询结果数量
-    # --------------------------------------------------
-
     def _validate_limit(self, limit):
 
+        # Validate the result limit
+        # 验证查询结果数量
         if type(limit) is not int:
 
             raise ValueError(
@@ -69,21 +64,13 @@ class BasketAnalytics:
 
     def get_dataset_summary(self):
 
-        # Calculate summary statistics from purchase records
-        # 根据购买记录计算基本统计数据
         query = """
             SELECT
-
                 COUNT(basket_items.record_id),
-
                 COUNT(DISTINCT transactions.member_id),
-
                 COUNT(DISTINCT basket_items.item_id),
-
                 COUNT(DISTINCT basket_items.basket_id),
-
                 MIN(transactions.transaction_date),
-
                 MAX(transactions.transaction_date)
 
             FROM basket_items
@@ -97,8 +84,6 @@ class BasketAnalytics:
 
         result = records[0]
 
-        # Store summary statistics in a dictionary
-        # 使用字典保存基本统计结果
         summary = {
             "total_records": result[0],
             "active_members": result[1],
@@ -119,8 +104,6 @@ class BasketAnalytics:
 
         limit = self._validate_limit(limit)
 
-        # Determine the sorting direction
-        # 确定排序方向
         if descending:
 
             direction = "DESC"
@@ -129,11 +112,8 @@ class BasketAnalytics:
 
             direction = "ASC"
 
-        # Group purchase records by item
-        # 根据商品对购买记录进行分组
         query = """
             SELECT
-
                 items.item_name,
 
                 COUNT(basket_items.record_id)
@@ -152,12 +132,8 @@ class BasketAnalytics:
             ORDER BY purchase_count
         """
 
-        # Apply the sorting direction
-        # 添加排序方向
         query += " " + direction
 
-        # Sort items with equal counts alphabetically
-        # 对购买次数相同的商品按照字母顺序排列
         query += """
             , items.item_name ASC
 
@@ -169,11 +145,8 @@ class BasketAnalytics:
             (limit,)
         )
 
-    # --------------------------------------------------
-    # Most Frequently Purchased Items
+    # Most frequently purchased items
     # 最常购买的商品
-    # --------------------------------------------------
-
     def get_most_purchased_items(self, limit=10):
 
         return self._rank_items(
@@ -181,14 +154,118 @@ class BasketAnalytics:
             descending=True
         )
 
-    # --------------------------------------------------
-    # Least Frequently Purchased Items
+    # Least frequently purchased items
     # 最少购买的商品
-    # --------------------------------------------------
-
     def get_least_purchased_items(self, limit=10):
 
         return self._rank_items(
             limit,
             descending=False
         )
+
+    # ==================================================
+    # Part 4: Member Activity Analysis
+    # 第四部分：会员活跃度分析
+    # ==================================================
+
+    def get_most_active_members(self, limit=10):
+
+        limit = self._validate_limit(limit)
+
+        # Count baskets and purchase records per member
+        # 统计每位会员的购物篮及购买记录数量
+        query = """
+            SELECT
+
+                transactions.member_id,
+
+                COUNT(DISTINCT transactions.basket_id)
+                AS basket_count,
+
+                COUNT(basket_items.record_id)
+                AS purchase_count
+
+            FROM basket_items
+
+            INNER JOIN transactions
+            ON basket_items.basket_id =
+               transactions.basket_id
+
+            GROUP BY transactions.member_id
+
+            ORDER BY
+                basket_count DESC,
+                purchase_count DESC,
+                transactions.member_id ASC
+
+            LIMIT ?
+        """
+
+        return self._execute_query(
+            query,
+            (limit,)
+        )
+
+    # ==================================================
+    # Part 5: Daily and Monthly Activity
+    # 第五部分：每日及每月购买趋势
+    # ==================================================
+
+    def get_daily_activity(self):
+
+        # Group purchase records by transaction date
+        # 根据购买日期对购买记录进行分组
+        query = """
+            SELECT
+
+                transactions.transaction_date,
+
+                COUNT(DISTINCT transactions.basket_id)
+                AS basket_count,
+
+                COUNT(basket_items.record_id)
+                AS purchase_count
+
+            FROM basket_items
+
+            INNER JOIN transactions
+            ON basket_items.basket_id =
+               transactions.basket_id
+
+            GROUP BY transactions.transaction_date
+
+            ORDER BY transactions.transaction_date ASC
+        """
+
+        return self._execute_query(query)
+
+    def get_monthly_activity(self):
+
+        # Extract the year and month from each date
+        # 从购买日期中提取年份和月份
+        query = """
+            SELECT
+
+                strftime(
+                    '%Y-%m',
+                    transactions.transaction_date
+                ) AS transaction_month,
+
+                COUNT(DISTINCT transactions.basket_id)
+                AS basket_count,
+
+                COUNT(basket_items.record_id)
+                AS purchase_count
+
+            FROM basket_items
+
+            INNER JOIN transactions
+            ON basket_items.basket_id =
+               transactions.basket_id
+
+            GROUP BY transaction_month
+
+            ORDER BY transaction_month ASC
+        """
+
+        return self._execute_query(query)
