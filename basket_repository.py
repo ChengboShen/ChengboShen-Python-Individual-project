@@ -511,3 +511,181 @@ class BasketRepository:
             query,
             tuple(parameters)
         )
+
+
+    # ==============================================
+    # 12. Add Purchase Record
+    # 12. 新增商品购买记录
+    # ==============================================
+
+    def add_record(
+        self,
+        member_id,
+        transaction_date,
+        item_name
+    ):
+
+        # ------------------------------------------
+        # Step 1: Validate Input
+        # 步骤1：验证输入
+        # ------------------------------------------
+
+        member_id = self._validate_member_id(
+            member_id
+        )
+
+        transaction_date = self.normalise_date(
+            transaction_date
+        )
+
+        item_name = self._normalise_item_name(
+            item_name
+        )
+
+        # Create the basket ID
+        # 创建购物篮编号
+        basket_id = (
+            str(member_id) + "_" + transaction_date
+        )
+
+        # Prevent interference with another transaction
+        # 防止影响其他尚未完成的数据库事务
+        if self.connection.in_transaction:
+
+            raise RuntimeError(
+                "Another database transaction is active."
+            )
+
+        cursor = self.connection.cursor()
+
+        try:
+
+            # Start a database transaction
+            # 开始数据库事务
+            cursor.execute("BEGIN IMMEDIATE")
+
+            # --------------------------------------
+            # Step 2: Check or Create Member
+            # 步骤2：检查或创建会员
+            # --------------------------------------
+
+            cursor.execute("""
+                SELECT member_id
+                FROM members
+                WHERE member_id = ?
+            """, (member_id,))
+
+            member = cursor.fetchone()
+
+            if member is None:
+
+                cursor.execute("""
+                    INSERT INTO members (
+                        member_id
+                    )
+                    VALUES (?)
+                """, (member_id,))
+
+            # --------------------------------------
+            # Step 3: Check or Create Item
+            # 步骤3：检查或创建商品
+            # --------------------------------------
+
+            cursor.execute("""
+                SELECT item_id
+                FROM items
+                WHERE item_name = ?
+            """, (item_name,))
+
+            item = cursor.fetchone()
+
+            if item is None:
+
+                cursor.execute("""
+                    INSERT INTO items (
+                        item_name
+                    )
+                    VALUES (?)
+                """, (item_name,))
+
+                # Obtain the newly generated item ID
+                # 获取新生成的商品编号
+                item_id = cursor.lastrowid
+
+            else:
+
+                # Use the existing item ID
+                # 使用已存在的商品编号
+                item_id = item[0]
+
+            # --------------------------------------
+            # Step 4: Check or Create Basket
+            # 步骤4：检查或创建购物篮
+            # --------------------------------------
+
+            cursor.execute("""
+                SELECT basket_id
+                FROM transactions
+                WHERE basket_id = ?
+            """, (basket_id,))
+
+            basket = cursor.fetchone()
+
+            if basket is None:
+
+                cursor.execute("""
+                    INSERT INTO transactions (
+                        basket_id,
+                        member_id,
+                        transaction_date
+                    )
+                    VALUES (?, ?, ?)
+                """, (
+                    basket_id,
+                    member_id,
+                    transaction_date
+                ))
+
+            # --------------------------------------
+            # Step 5: Add Purchase Record
+            # 步骤5：新增商品购买记录
+            # --------------------------------------
+
+            cursor.execute("""
+                INSERT INTO basket_items (
+                    basket_id,
+                    item_id
+                )
+                VALUES (?, ?)
+            """, (
+                basket_id,
+                item_id
+            ))
+
+            # Obtain the new purchase record ID
+            # 获取新增购买记录的编号
+            record_id = cursor.lastrowid
+
+            # --------------------------------------
+            # Step 6: Commit Transaction
+            # 步骤6：提交事务
+            # --------------------------------------
+
+            self.connection.commit()
+
+            return record_id
+
+        except Exception:
+
+            # Roll back all changes if an error occurs
+            # 如果发生异常，撤销本次全部修改
+            self.connection.rollback()
+
+            raise
+
+        finally:
+
+            # Close the database cursor
+            # 关闭数据库游标
+            cursor.close()
+
