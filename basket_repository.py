@@ -9,223 +9,126 @@ from datetime import datetime
 
 class BasketRepository:
 
+    # Define the common SQL query
+    # 定义公共SQL查询语句
+    BASE_QUERY = """
+        SELECT
+            basket_items.record_id,
+            transactions.basket_id,
+            members.member_id,
+            transactions.transaction_date,
+            items.item_name
+
+        FROM basket_items
+
+        INNER JOIN transactions
+        ON basket_items.basket_id =
+           transactions.basket_id
+
+        INNER JOIN members
+        ON transactions.member_id =
+           members.member_id
+
+        INNER JOIN items
+        ON basket_items.item_id =
+           items.item_id
+    """
+
     def __init__(self, connection):
 
-        # Check whether a database connection is available
-        # 检查数据库连接是否可用
+        # Check the database connection
+        # 检查数据库连接
         if connection is None:
-            raise ValueError("Database connection is required.")
+            raise ValueError(
+                "Database connection is required."
+            )
 
-        # Store the existing database connection
-        # 保存现有的数据库连接
         self.connection = connection
 
     # ==============================================
-    # 1. Retrieve All Purchase Records
-    # 1. 查询所有商品购买记录
+    # 1. Execute SQL Query
+    # 1. 执行SQL查询
     # ==============================================
 
-    def get_all_records(self):
+    def _execute_query(self, query, parameters=()):
 
+        # Create a database cursor
+        # 创建数据库游标
         cursor = self.connection.cursor()
 
         try:
 
-            # Retrieve purchase records using SQL joins
-            # 使用SQL连接查询获取购买记录
-            cursor.execute("""
-                SELECT
-                    basket_items.record_id,
-                    transactions.basket_id,
-                    members.member_id,
-                    transactions.transaction_date,
-                    items.item_name
+            # Execute the parameterised query
+            # 执行参数化查询
+            cursor.execute(query, parameters)
 
-                FROM basket_items
-
-                INNER JOIN transactions
-                ON basket_items.basket_id =
-                   transactions.basket_id
-
-                INNER JOIN members
-                ON transactions.member_id =
-                   members.member_id
-
-                INNER JOIN items
-                ON basket_items.item_id =
-                   items.item_id
-
-                ORDER BY basket_items.record_id
-            """)
-
+            # Retrieve all matching records
+            # 获取所有符合条件的记录
             records = cursor.fetchall()
 
             return records
 
         finally:
 
+            # Close the database cursor
+            # 关闭数据库游标
             cursor.close()
 
     # ==============================================
-    # 2. Search by Member ID
-    # 2. 根据会员编号查询
+    # 2. Validate Member ID
+    # 2. 验证会员编号
     # ==============================================
 
-    def search_by_member(self, member_id):
+    def _validate_member_id(self, member_id):
 
-        # Validate the member ID
-        # 验证会员编号
+        # Check the data type
+        # 检查数据类型
         if type(member_id) is not int:
+
             raise ValueError(
                 "Member ID must be an integer."
             )
 
+        # Check the member ID value
+        # 检查会员编号的数值
         if member_id <= 0:
+
             raise ValueError(
                 "Member ID must be greater than zero."
             )
 
-        cursor = self.connection.cursor()
-
-        try:
-
-            cursor.execute("""
-                SELECT
-                    basket_items.record_id,
-                    transactions.basket_id,
-                    members.member_id,
-                    transactions.transaction_date,
-                    items.item_name
-
-                FROM basket_items
-
-                INNER JOIN transactions
-                ON basket_items.basket_id =
-                   transactions.basket_id
-
-                INNER JOIN members
-                ON transactions.member_id =
-                   members.member_id
-
-                INNER JOIN items
-                ON basket_items.item_id =
-                   items.item_id
-
-                WHERE members.member_id = ?
-
-                ORDER BY
-                    transactions.transaction_date,
-                    basket_items.record_id
-            """, (member_id,))
-
-            records = cursor.fetchall()
-
-            return records
-
-        finally:
-
-            cursor.close()
+        return member_id
 
     # ==============================================
-    # 3. Search by Item Name
-    # 3. 根据商品名称查询
+    # 3. Normalise Item Name
+    # 3. 商品名称标准化
     # ==============================================
 
-    def search_by_item(self, item_name, exact_match=True):
+    def _normalise_item_name(self, item_name):
 
-        # Validate the item name type
-        # 验证商品名称的数据类型
+        # Validate the input type
+        # 验证输入的数据类型
         if not isinstance(item_name, str):
+
             raise ValueError(
                 "Item name must be a string."
             )
 
-        # Standardise the search keyword
-        # 标准化商品查询关键词
+        # Standardise the item name
+        # 标准化商品名称
         item_name = " ".join(
             item_name.lower().split()
         )
 
+        # Reject empty item names
+        # 拒绝空商品名称
         if not item_name:
+
             raise ValueError(
                 "Item name cannot be empty."
             )
 
-        if type(exact_match) is not bool:
-            raise ValueError(
-                "Exact match must be a boolean."
-            )
-
-        cursor = self.connection.cursor()
-
-        try:
-
-            # Define the common SQL query
-            # 定义公共SQL查询语句
-            query = """
-                SELECT
-                    basket_items.record_id,
-                    transactions.basket_id,
-                    members.member_id,
-                    transactions.transaction_date,
-                    items.item_name
-
-                FROM basket_items
-
-                INNER JOIN transactions
-                ON basket_items.basket_id =
-                   transactions.basket_id
-
-                INNER JOIN members
-                ON transactions.member_id =
-                   members.member_id
-
-                INNER JOIN items
-                ON basket_items.item_id =
-                   items.item_id
-            """
-
-            if exact_match:
-
-                # Exact product name search
-                # 精确商品名称查询
-                query += """
-                    WHERE items.item_name = ?
-                """
-
-                parameter = item_name
-
-            else:
-
-                # Escape special wildcard characters
-                # 转义特殊通配符
-                parameter = item_name.replace("\\", "\\\\")
-                parameter = parameter.replace("%", "\\%")
-                parameter = parameter.replace("_", "\\_")
-
-                # Partial product name search
-                # 模糊商品名称查询
-                query += """
-                    WHERE items.item_name LIKE ? ESCAPE '\\'
-                """
-
-                parameter = "%" + parameter + "%"
-
-            query += """
-                ORDER BY
-                    transactions.transaction_date,
-                    basket_items.record_id
-            """
-
-            cursor.execute(query, (parameter,))
-
-            records = cursor.fetchall()
-
-            return records
-
-        finally:
-
-            cursor.close()
+        return item_name
 
     # ==============================================
     # 4. Normalise Date
@@ -234,8 +137,8 @@ class BasketRepository:
 
     def normalise_date(self, date_input):
 
-        # Validate the input data type
-        # 验证输入数据类型
+        # Validate the input type
+        # 验证输入的数据类型
         if not isinstance(date_input, str):
 
             raise ValueError(
@@ -246,192 +149,239 @@ class BasketRepository:
         # 删除日期前后的空格
         date_input = date_input.strip()
 
-        # Check whether the input is empty
-        # 检查日期输入是否为空
         if not date_input:
 
             raise ValueError(
                 "Date cannot be empty."
             )
 
-        # Define the supported date formats
+        # Define supported date formats
         # 定义支持的日期格式
         date_formats = [
             "%Y-%m-%d",
             "%d-%m-%Y"
         ]
 
-        # Try each supported date format
+        # Try each supported format
         # 尝试每一种支持的日期格式
         for date_format in date_formats:
 
             try:
 
-                # Convert the string into a datetime object
-                # 将字符串转换为日期时间对象
                 parsed_date = datetime.strptime(
                     date_input,
                     date_format
                 )
 
-                # Return the standard database date format
-                # 返回统一的数据库日期格式
-                return parsed_date.strftime(
-                    "%Y-%m-%d"
-                )
+                return parsed_date.date().isoformat()
 
             except ValueError:
 
-                # Try the next supported format
-                # 尝试下一种支持的日期格式
                 continue
 
-        # Reject the input if all formats fail
-        # 如果所有格式都无法解析则拒绝输入
         raise ValueError(
             "Invalid date. Use YYYY-MM-DD or DD-MM-YYYY."
         )
 
     # ==============================================
-    # 5. Search by Date
-    # 5. 根据购买日期查询
+    # 5. Build Item Search Condition
+    # 5. 构建商品查询条件
+    # ==============================================
+
+    def _build_item_condition(
+        self,
+        item_name,
+        exact_match=True
+    ):
+
+        # Normalise the item name
+        # 标准化商品名称
+        item_name = self._normalise_item_name(
+            item_name
+        )
+
+        # Validate the search mode
+        # 验证查询模式
+        if type(exact_match) is not bool:
+
+            raise ValueError(
+                "Exact match must be a boolean."
+            )
+
+        if exact_match:
+
+            # Exact item search
+            # 精确商品查询
+            condition = "items.item_name = ?"
+
+            parameter = item_name
+
+        else:
+
+            # Escape special wildcard characters
+            # 转义特殊通配符
+            keyword = item_name.replace("\\", "\\\\")
+            keyword = keyword.replace("%", "\\%")
+            keyword = keyword.replace("_", "\\_")
+
+            # Partial item search
+            # 模糊商品查询
+            condition = (
+                "items.item_name LIKE ? ESCAPE '\\'"
+            )
+
+            parameter = "%" + keyword + "%"
+
+        return condition, parameter
+
+    # ==============================================
+    # 6. Retrieve All Purchase Records
+    # 6. 查询所有商品购买记录
+    # ==============================================
+
+    def get_all_records(self):
+
+        query = self.BASE_QUERY + """
+            ORDER BY basket_items.record_id
+        """
+
+        return self._execute_query(query)
+
+    # ==============================================
+    # 7. Search by Member ID
+    # 7. 根据会员编号查询
+    # ==============================================
+
+    def search_by_member(self, member_id):
+
+        # Validate the member ID
+        # 验证会员编号
+        member_id = self._validate_member_id(
+            member_id
+        )
+
+        query = self.BASE_QUERY + """
+            WHERE members.member_id = ?
+
+            ORDER BY
+                transactions.transaction_date,
+                basket_items.record_id
+        """
+
+        return self._execute_query(
+            query,
+            (member_id,)
+        )
+
+    # ==============================================
+    # 8. Search by Item Name
+    # 8. 根据商品名称查询
+    # ==============================================
+
+    def search_by_item(
+        self,
+        item_name,
+        exact_match=True
+    ):
+
+        # Build the item search condition
+        # 构建商品查询条件
+        condition, parameter = (
+            self._build_item_condition(
+                item_name,
+                exact_match
+            )
+        )
+
+        query = self.BASE_QUERY
+
+        query += " WHERE " + condition
+
+        query += """
+            ORDER BY
+                transactions.transaction_date,
+                basket_items.record_id
+        """
+
+        return self._execute_query(
+            query,
+            (parameter,)
+        )
+
+    # ==============================================
+    # 9. Search by Date
+    # 9. 根据购买日期查询
     # ==============================================
 
     def search_by_date(self, transaction_date):
 
-        # Validate and normalise the input date
-        # 验证并标准化输入日期
+        # Validate and normalise the date
+        # 验证并标准化日期
         transaction_date = self.normalise_date(
             transaction_date
         )
 
-        # Create a database cursor
-        # 创建数据库游标
-        cursor = self.connection.cursor()
+        query = self.BASE_QUERY + """
+            WHERE transactions.transaction_date = ?
 
-        try:
+            ORDER BY
+                members.member_id,
+                basket_items.record_id
+        """
 
-            # Retrieve purchase records for the selected date
-            # 查询指定日期的商品购买记录
-            cursor.execute("""
-                SELECT
-                    basket_items.record_id,
-                    transactions.basket_id,
-                    members.member_id,
-                    transactions.transaction_date,
-                    items.item_name
-
-                FROM basket_items
-
-                INNER JOIN transactions
-                ON basket_items.basket_id =
-                   transactions.basket_id
-
-                INNER JOIN members
-                ON transactions.member_id =
-                   members.member_id
-
-                INNER JOIN items
-                ON basket_items.item_id =
-                   items.item_id
-
-                WHERE transactions.transaction_date = ?
-
-                ORDER BY
-                    members.member_id,
-                    basket_items.record_id
-            """, (transaction_date,))
-
-            # Retrieve all matching records
-            # 获取所有符合条件的记录
-            records = cursor.fetchall()
-
-            return records
-
-        finally:
-
-            # Close the database cursor
-            # 关闭数据库游标
-            cursor.close()
+        return self._execute_query(
+            query,
+            (transaction_date,)
+        )
 
     # ==============================================
-    # 6. Search by Date Range
-    # 6. 根据日期范围查询
+    # 10. Search by Date Range
+    # 10. 根据日期范围查询
     # ==============================================
 
-    def search_by_date_range(self, start_date, end_date):
+    def search_by_date_range(
+        self,
+        start_date,
+        end_date
+    ):
 
-        # Validate and normalise both dates
-        # 验证并标准化起始日期和结束日期
-        start_date = self.normalise_date(start_date)
+        # Normalise both dates
+        # 标准化起始日期和结束日期
+        start_date = self.normalise_date(
+            start_date
+        )
 
-        end_date = self.normalise_date(end_date)
+        end_date = self.normalise_date(
+            end_date
+        )
 
-        # Check whether the date range is valid
-        # 检查日期范围是否有效
+        # Validate the date range
+        # 验证日期范围
         if start_date > end_date:
 
             raise ValueError(
                 "Start date cannot be later than end date."
             )
 
-        # Create a database cursor
-        # 创建数据库游标
-        cursor = self.connection.cursor()
+        query = self.BASE_QUERY + """
+            WHERE transactions.transaction_date
+            BETWEEN ? AND ?
 
-        try:
+            ORDER BY
+                transactions.transaction_date,
+                members.member_id,
+                basket_items.record_id
+        """
 
-            # Retrieve purchase records within the date range
-            # 查询指定日期范围内的商品购买记录
-            cursor.execute("""
-                SELECT
-                    basket_items.record_id,
-                    transactions.basket_id,
-                    members.member_id,
-                    transactions.transaction_date,
-                    items.item_name
-
-                FROM basket_items
-
-                INNER JOIN transactions
-                ON basket_items.basket_id =
-                   transactions.basket_id
-
-                INNER JOIN members
-                ON transactions.member_id =
-                   members.member_id
-
-                INNER JOIN items
-                ON basket_items.item_id =
-                   items.item_id
-
-                WHERE transactions.transaction_date
-                BETWEEN ? AND ?
-
-                ORDER BY
-                    transactions.transaction_date,
-                    members.member_id,
-                    basket_items.record_id
-            """, (start_date, end_date))
-
-            # Retrieve all matching records
-            # 获取所有符合条件的记录
-            records = cursor.fetchall()
-
-            return records
-
-        finally:
-
-            # Close the database cursor
-            # 关闭数据库游标
-            cursor.close()
-
+        return self._execute_query(
+            query,
+            (start_date, end_date)
+        )
 
     # ==============================================
-    # 7. Multiple Criteria Filtering
-    # 7. 多条件组合筛选
+    # 11. Multiple Criteria Filtering
+    # 11. 多条件组合筛选
     # ==============================================
-
 
     def filter_records(
         self,
@@ -442,32 +392,22 @@ class BasketRepository:
         exact_match=True
     ):
 
-        # Create lists for conditions and parameters
-        # 创建列表保存查询条件及对应参数
+        # Store filter conditions and parameters
+        # 保存筛选条件与参数
         conditions = []
         parameters = []
 
         # ------------------------------------------
-        # Step 1: Member Filter
-        # 步骤1：会员编号筛选
+        # Member Filter
+        # 会员编号筛选
         # ------------------------------------------
 
         if member_id is not None:
 
-            # Validate the member ID
-            # 验证会员编号
-            if type(member_id) is not int:
-                raise ValueError(
-                    "Member ID must be an integer."
-                )
+            member_id = self._validate_member_id(
+                member_id
+            )
 
-            if member_id <= 0:
-                raise ValueError(
-                    "Member ID must be greater than zero."
-                )
-
-            # Add the member search condition
-            # 添加会员查询条件
             conditions.append(
                 "members.member_id = ?"
             )
@@ -475,70 +415,34 @@ class BasketRepository:
             parameters.append(member_id)
 
         # ------------------------------------------
-        # Step 2: Item Filter
-        # 步骤2：商品名称筛选
+        # Item Filter
+        # 商品名称筛选
         # ------------------------------------------
 
         if type(exact_match) is not bool:
+
             raise ValueError(
                 "Exact match must be a boolean."
             )
 
         if item_name is not None:
 
-            # Validate the item name
-            # 验证商品名称
-            if not isinstance(item_name, str):
-                raise ValueError(
-                    "Item name must be a string."
+            condition, parameter = (
+                self._build_item_condition(
+                    item_name,
+                    exact_match
                 )
-
-            # Standardise the item name
-            # 标准化商品名称
-            item_name = " ".join(
-                item_name.lower().split()
             )
 
-            if not item_name:
-                raise ValueError(
-                    "Item name cannot be empty."
-                )
+            conditions.append(condition)
 
-            if exact_match:
-
-                # Add an exact search condition
-                # 添加精确查询条件
-                conditions.append(
-                    "items.item_name = ?"
-                )
-
-                parameters.append(item_name)
-
-            else:
-
-                # Escape special wildcard characters
-                # 转义特殊通配符
-                keyword = item_name.replace("\\", "\\\\")
-                keyword = keyword.replace("%", "\\%")
-                keyword = keyword.replace("_", "\\_")
-
-                # Add a partial search condition
-                # 添加模糊查询条件
-                conditions.append(
-                    "items.item_name LIKE ? ESCAPE '\\'"
-                )
-
-                parameters.append(
-                    "%" + keyword + "%"
-                )
+            parameters.append(parameter)
 
         # ------------------------------------------
-        # Step 3: Date Filter
-        # 步骤3：日期筛选
+        # Date Filter
+        # 日期筛选
         # ------------------------------------------
 
-        # Validate and normalise the dates
-        # 验证并标准化日期
         if start_date is not None:
 
             start_date = self.normalise_date(
@@ -551,8 +455,8 @@ class BasketRepository:
                 end_date
             )
 
-        # Validate the date range
-        # 验证日期范围
+        # Check the date range
+        # 检查日期范围
         if start_date is not None and end_date is not None:
 
             if start_date > end_date:
@@ -582,43 +486,18 @@ class BasketRepository:
             parameters.append(end_date)
 
         # ------------------------------------------
-        # Step 4: Build the SQL Query
-        # 步骤4：构建SQL查询语句
+        # Build SQL Query
+        # 构建SQL查询
         # ------------------------------------------
 
-        query = """
-            SELECT
-                basket_items.record_id,
-                transactions.basket_id,
-                members.member_id,
-                transactions.transaction_date,
-                items.item_name
+        query = self.BASE_QUERY
 
-            FROM basket_items
-
-            INNER JOIN transactions
-            ON basket_items.basket_id =
-               transactions.basket_id
-
-            INNER JOIN members
-            ON transactions.member_id =
-               members.member_id
-
-            INNER JOIN items
-            ON basket_items.item_id =
-               items.item_id
-        """
-
-        # Combine all selected filter conditions
-        # 组合所有已选择的筛选条件
         if conditions:
 
             query += " WHERE "
 
             query += " AND ".join(conditions)
 
-        # Sort the query results
-        # 对查询结果进行排序
         query += """
             ORDER BY
                 transactions.transaction_date,
@@ -626,32 +505,9 @@ class BasketRepository:
                 basket_items.record_id
         """
 
-        # ------------------------------------------
-        # Step 5: Execute the SQL Query
-        # 步骤5：执行SQL查询
-        # ------------------------------------------
-
-        cursor = self.connection.cursor()
-
-        try:
-
-            # Execute the parameterised query
-            # 执行参数化查询
-            cursor.execute(
-                query,
-                tuple(parameters)
-            )
-
-            # Retrieve matching purchase records
-            # 获取符合条件的商品购买记录
-            records = cursor.fetchall()
-
-            return records
-
-        finally:
-
-            # Close the database cursor
-            # 关闭数据库游标
-            cursor.close()
-
-
+        # Execute the query and return results
+        # 执行查询并返回结果
+        return self._execute_query(
+            query,
+            tuple(parameters)
+        )
