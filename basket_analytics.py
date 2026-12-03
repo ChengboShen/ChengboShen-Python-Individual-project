@@ -1,3 +1,5 @@
+from item_graph import ItemGraph
+
 
 # ==================================================
 # BasketAnalytics Class
@@ -468,4 +470,135 @@ class BasketAnalytics:
         )
 
         return ranked_baskets[:limit]
+
+
+    # ==================================================
+    # Part 7: Item Co-occurrence Graph
+    # 第七部分：商品共现图
+    # ==================================================
+
+    def build_item_graph(self):
+
+        # Retrieve basket IDs and item names
+        # 获取购物篮编号和商品名称
+        query = """
+            SELECT
+                basket_items.basket_id,
+                items.item_name
+
+            FROM basket_items
+
+            INNER JOIN items
+            ON basket_items.item_id =
+               items.item_id
+
+            ORDER BY
+                basket_items.basket_id ASC,
+                basket_items.record_id ASC
+        """
+
+        records = self._execute_query(query)
+
+        # Create a new graph
+        # 创建一个新的商品共现图
+        graph = ItemGraph()
+
+        current_basket_id = None
+
+        basket_items = []
+
+        # Group purchase records by basket ID
+        # 根据购物篮编号对购买记录进行分组
+        for basket_id, item_name in records:
+
+            # Check whether a new basket has started
+            # 检查是否开始处理新的购物篮
+            if basket_id != current_basket_id:
+
+                # Add the previous basket to the graph
+                # 将上一个购物篮加入图结构
+                if basket_items:
+
+                    graph.add_basket(basket_items)
+
+                # Start collecting a new basket
+                # 开始收集新购物篮的商品
+                current_basket_id = basket_id
+
+                basket_items = []
+
+            basket_items.append(item_name)
+
+        # Add the final basket
+        # 将最后一个购物篮加入图结构
+        if basket_items:
+
+            graph.add_basket(basket_items)
+
+        return graph
+
+    # --------------------------------------------------
+    # Item Graph Summary
+    # 商品共现图基本统计
+    # --------------------------------------------------
+
+    def get_item_graph_summary(self):
+
+        graph = self.build_item_graph()
+
+        return graph.get_graph_summary()
+
+    # ==================================================
+    # Part 8: Frequent Item Pairs
+    # 第八部分：高频商品组合
+    # ==================================================
+
+    def get_frequent_item_pairs(self, limit=10):
+
+        limit = self._validate_limit(limit)
+
+        # Build the graph using current database records
+        # 使用当前数据库记录构建图
+        graph = self.build_item_graph()
+
+        return graph.get_frequent_pairs(limit)
+
+    # ==================================================
+    # Part 9: Related Item Recommendations
+    # 第九部分：商品关联推荐
+    # ==================================================
+
+    def get_related_items(self, item_name, limit=10):
+
+        limit = self._validate_limit(limit)
+
+        graph = self.build_item_graph()
+
+        # Return related items ranked by edge weights
+        # 返回按照边权重排名的关联商品
+        return graph.get_related_items(
+            item_name,
+            limit
+        )
+
+    # ==================================================
+    # Part 10: Related Item Search
+    # 第十部分：关联商品搜索
+    # ==================================================
+
+    def search_related_items(
+        self,
+        item_name,
+        max_depth=None
+    ):
+
+        graph = self.build_item_graph()
+
+        # Search related items using BFS
+        # 使用广度优先搜索查找关联商品
+        return graph.breadth_first_search(
+            item_name,
+            max_depth
+        )
+
 

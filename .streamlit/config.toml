@@ -1,0 +1,42 @@
+
+# ==================================================
+# Streamlit Theme Configuration
+# Streamlit主题配置
+# ==================================================
+
+[theme]
+
+base = "light"
+
+# Main accent colour
+# 主主题颜色
+primaryColor = "#7C3AED"
+
+# Main page background
+# 主页面背景颜色
+backgroundColor = "#F6F5FA"
+
+# Widget and secondary background
+# 控件及辅助背景颜色
+secondaryBackgroundColor = "#FFFFFF"
+
+# Main text colour
+# 主页面文字颜色
+textColor = "#241B35"
+
+font = "sans serif"
+
+# ==================================================
+# Sidebar Theme
+# 侧边栏主题
+# ==================================================
+
+[theme.sidebar]
+
+primaryColor = "#C4B5FD"
+
+backgroundColor = "#30204F"
+
+secondaryBackgroundColor = "#493368"
+
+textColor = "#F5F0FF"
