@@ -269,3 +269,203 @@ class BasketAnalytics:
         """
 
         return self._execute_query(query)
+
+
+    # ==================================================
+    # Part 6: Basket Size Analysis
+    # 第六部分：购物篮大小分析
+    # ==================================================
+
+    def get_basket_sizes(self):
+
+        # Calculate the size of each basket
+        # 计算每个购物篮的大小
+        query = """
+            SELECT
+                transactions.basket_id,
+                transactions.member_id,
+                transactions.transaction_date,
+
+                COUNT(basket_items.record_id)
+                AS basket_size,
+
+                COUNT(DISTINCT basket_items.item_id)
+                AS unique_items
+
+            FROM transactions
+
+            INNER JOIN basket_items
+            ON transactions.basket_id =
+               basket_items.basket_id
+
+            GROUP BY
+                transactions.basket_id,
+                transactions.member_id,
+                transactions.transaction_date
+
+            ORDER BY transactions.basket_id ASC
+        """
+
+        return self._execute_query(query)
+
+    # --------------------------------------------------
+    # Basket Size Statistics
+    # 购物篮大小统计
+    # --------------------------------------------------
+
+    def get_basket_size_statistics(self):
+
+        records = self.get_basket_sizes()
+
+        # Extract basket sizes into a list
+        # 将购物篮大小提取到列表中
+        sizes = []
+
+        for record in records:
+
+            sizes.append(record[3])
+
+        count = len(sizes)
+
+        # Handle an empty dataset
+        # 处理空数据集
+        if count == 0:
+
+            return {
+                "total_baskets": 0,
+                "total_records": 0,
+                "mean": None,
+                "median": None,
+                "min": None,
+                "max": None,
+                "std": None
+            }
+
+        # Calculate total and mean basket size
+        # 计算购物篮大小总和及平均值
+        total = sum(sizes)
+
+        mean_size = total / count
+
+        # Sort basket sizes
+        # 对购物篮大小进行排序
+        sorted_sizes = sorted(sizes)
+
+        # Calculate the median
+        # 计算中位数
+        middle = count // 2
+
+        if count % 2 == 0:
+
+            median_size = (
+                sorted_sizes[middle - 1]
+                + sorted_sizes[middle]
+            ) / 2
+
+        else:
+
+            median_size = sorted_sizes[middle]
+
+        # Calculate minimum and maximum
+        # 计算最小值及最大值
+        min_size = sorted_sizes[0]
+
+        max_size = sorted_sizes[-1]
+
+        # Calculate the sample standard deviation
+        # 计算样本标准差
+        squared_difference = 0
+
+        for size in sizes:
+
+            squared_difference += (
+                size - mean_size
+            ) ** 2
+
+        if count > 1:
+
+            variance = squared_difference / (count - 1)
+
+            std_size = variance ** 0.5
+
+        else:
+
+            std_size = None
+
+        # Store the results in a dictionary
+        # 使用字典保存统计结果
+        statistics = {
+            "total_baskets": count,
+            "total_records": total,
+            "mean": mean_size,
+            "median": median_size,
+            "min": min_size,
+            "max": max_size,
+            "std": std_size
+        }
+
+        return statistics
+
+    # --------------------------------------------------
+    # Basket Size Distribution
+    # 购物篮大小频率分布
+    # --------------------------------------------------
+
+    def get_basket_size_distribution(self):
+
+        records = self.get_basket_sizes()
+
+        # Store the frequency of each basket size
+        # 保存每种购物篮大小的出现频率
+        distribution = {}
+
+        for record in records:
+
+            basket_size = record[3]
+
+            if basket_size in distribution:
+
+                distribution[basket_size] += 1
+
+            else:
+
+                distribution[basket_size] = 1
+
+        # Convert the dictionary into a list of tuples
+        # 将字典转换为元组列表
+        results = list(distribution.items())
+
+        # Sort by basket size
+        # 按购物篮大小排序
+        results = sorted(
+            results,
+            key=lambda record: record[0]
+        )
+
+        return results
+
+    # --------------------------------------------------
+    # Largest Baskets
+    # 最大购物篮排名
+    # --------------------------------------------------
+
+    def get_largest_baskets(self, limit=10):
+
+        limit = self._validate_limit(limit)
+
+        records = self.get_basket_sizes()
+
+        # Sort by basket size in descending order
+        # 按购物篮大小降序排列
+        # Use basket ID to resolve equal sizes
+        # 大小相同时按购物篮编号排列
+        ranked_baskets = sorted(
+            records,
+            key=lambda record: (
+                -record[3],
+                record[0]
+            )
+        )
+
+        return ranked_baskets[:limit]
+

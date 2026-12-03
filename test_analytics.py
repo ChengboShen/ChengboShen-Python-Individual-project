@@ -572,6 +572,13 @@ def test_full_dataset():
             cleaned_data
         )
 
+        # Execute full dataset basket size tests
+        # 执行完整数据集购物篮大小测试
+        test_full_basket_sizes(
+            analytics,
+            basket_summary
+        )
+
         print("\nAll full dataset tests passed.")
 
 
@@ -1106,6 +1113,511 @@ def test_full_activity(analytics, cleaned_data):
 
 
 # ==================================================
+# Part 5: Small Basket Size Tests
+# 第五部分：小型购物篮大小测试
+# ==================================================
+
+def test_small_basket_sizes():
+
+    print("\n========== Small Basket Size Tests ==========")
+
+    db_manager = DatabaseManager(":memory:")
+
+    try:
+
+        db_manager.connect()
+        db_manager.create_tables()
+        db_manager.create_indexes()
+
+        repository = BasketRepository(
+            db_manager.connection
+        )
+
+        analytics = BasketAnalytics(
+            db_manager.connection
+        )
+
+        # ==============================================
+        # Test 1: Empty Database
+        # 测试1：空数据库
+        # ==============================================
+
+        print("\n--- Test 1: Empty Basket Data ---")
+
+        expected_empty = {
+            "total_baskets": 0,
+            "total_records": 0,
+            "mean": None,
+            "median": None,
+            "min": None,
+            "max": None,
+            "std": None
+        }
+
+        check_result(
+            analytics.get_basket_sizes() == []
+            and analytics.get_basket_size_statistics()
+            == expected_empty
+            and analytics.get_basket_size_distribution() == []
+            and analytics.get_largest_baskets() == [],
+            "Empty basket data test"
+        )
+
+        # ==============================================
+        # Test 2: Single Basket
+        # 测试2：单个购物篮
+        # ==============================================
+
+        print("\n--- Test 2: Single Basket ---")
+
+        repository.add_record(
+            1001,
+            "2015-01-01",
+            "whole milk"
+        )
+
+        expected_single = {
+            "total_baskets": 1,
+            "total_records": 1,
+            "mean": 1.0,
+            "median": 1,
+            "min": 1,
+            "max": 1,
+            "std": None
+        }
+
+        check_result(
+            analytics.get_basket_size_statistics()
+            == expected_single
+            and analytics.get_basket_size_distribution()
+            == [(1, 1)],
+            "Single basket test"
+        )
+
+        # Prepare additional purchase records
+        # 准备额外的购买记录
+        test_data = [
+            (1001, "2015-01-01", "whole milk"),
+            (1001, "2015-01-01", "bread"),
+            (1002, "2015-01-02", "apple"),
+            (1001, "2015-01-03", "yogurt"),
+            (1001, "2015-01-03", "soda")
+        ]
+
+        for member_id, date, item_name in test_data:
+
+            repository.add_record(
+                member_id,
+                date,
+                item_name
+            )
+
+        # ==============================================
+        # Test 3: Basket Sizes
+        # 测试3：购物篮大小
+        # ==============================================
+
+        print("\n--- Test 3: Basket Sizes ---")
+
+        expected_sizes = [
+            (
+                "1001_2015-01-01",
+                1001,
+                "2015-01-01",
+                3,
+                2
+            ),
+            (
+                "1001_2015-01-03",
+                1001,
+                "2015-01-03",
+                2,
+                2
+            ),
+            (
+                "1002_2015-01-02",
+                1002,
+                "2015-01-02",
+                1,
+                1
+            )
+        ]
+
+        actual_sizes = analytics.get_basket_sizes()
+
+        for record in actual_sizes:
+
+            print(record)
+
+        check_result(
+            actual_sizes == expected_sizes,
+            "Basket sizes test"
+        )
+
+        # ==============================================
+        # Test 4: Statistics and Distribution
+        # 测试4：统计指标与频率分布
+        # ==============================================
+
+        print("\n--- Test 4: Basket Size Statistics ---")
+
+        expected_statistics = {
+            "total_baskets": 3,
+            "total_records": 6,
+            "mean": 2.0,
+            "median": 2,
+            "min": 1,
+            "max": 3,
+            "std": 1.0
+        }
+
+        statistics = (
+            analytics.get_basket_size_statistics()
+        )
+
+        distribution = (
+            analytics.get_basket_size_distribution()
+        )
+
+        print("Statistics:", statistics)
+        print("Distribution:", distribution)
+
+        check_result(
+            statistics == expected_statistics
+            and distribution == [
+                (1, 1),
+                (2, 1),
+                (3, 1)
+            ],
+            "Basket size statistics and distribution test"
+        )
+
+        # ==============================================
+        # Test 5: Largest Baskets
+        # 测试5：最大购物篮排名
+        # ==============================================
+
+        print("\n--- Test 5: Largest Baskets ---")
+
+        expected_largest = [
+            expected_sizes[0],
+            expected_sizes[1],
+            expected_sizes[2]
+        ]
+
+        check_result(
+            analytics.get_largest_baskets()
+            == expected_largest
+
+            and analytics.get_largest_baskets(2)
+            == expected_largest[:2]
+
+            and analytics.get_largest_baskets(100)
+            == expected_largest,
+
+            "Largest baskets test"
+        )
+
+        # ==============================================
+        # Test 6: Invalid Limits
+        # 测试6：无效数量参数
+        # ==============================================
+
+        print("\n--- Test 6: Invalid Basket Limits ---")
+
+        invalid_limits = [
+            -1,
+            0,
+            "10",
+            2.5,
+            True,
+            None
+        ]
+
+        for limit in invalid_limits:
+
+            try:
+
+                analytics.get_largest_baskets(limit)
+
+            except ValueError as error:
+
+                print("Validation message:", error)
+
+            else:
+
+                raise RuntimeError(
+                    "Invalid basket limit test failed."
+                )
+
+        check_result(
+            analytics.get_basket_sizes()
+            == expected_sizes,
+            "Invalid basket limit test"
+        )
+
+        # ==============================================
+        # Test 7: Basket Sizes After CRUD
+        # 测试7：CRUD操作后的购物篮大小
+        # ==============================================
+
+        print("\n--- Test 7: Basket Sizes After CRUD ---")
+
+        new_id = repository.add_record(
+            1003,
+            "2015-01-04",
+            "banana"
+        )
+
+        statistics = (
+            analytics.get_basket_size_statistics()
+        )
+
+        check_result(
+            statistics["total_baskets"] == 4
+            and statistics["total_records"] == 7
+            and statistics["mean"] == 1.75
+            and statistics["median"] == 1.5
+
+            and abs(
+                statistics["std"] - (11 / 12) ** 0.5
+            ) < 0.000001
+
+            and analytics.get_basket_size_distribution()
+            == [(1, 2), (2, 1), (3, 1)],
+
+            "Basket sizes after insert test"
+        )
+
+        # Move the new record into an existing basket
+        # 将新增记录移动至已有购物篮
+        repository.update_record(
+            new_id,
+            1002,
+            "2015-01-02",
+            "banana"
+        )
+
+        statistics = (
+            analytics.get_basket_size_statistics()
+        )
+
+        check_result(
+            statistics["total_baskets"] == 3
+            and statistics["total_records"] == 7
+
+            and analytics.get_basket_size_distribution()
+            == [(2, 2), (3, 1)]
+
+            and analytics.get_largest_baskets()[1][0]
+            == "1001_2015-01-03"
+
+            and analytics.get_largest_baskets()[2][0]
+            == "1002_2015-01-02",
+
+            "Basket sizes after update test"
+        )
+
+        # Delete the added record
+        # 删除新增的购买记录
+        repository.delete_record(new_id)
+
+        check_result(
+            analytics.get_basket_sizes()
+            == expected_sizes
+
+            and analytics.get_basket_size_statistics()
+            == expected_statistics
+
+            and analytics.get_basket_size_distribution()
+            == [(1, 1), (2, 1), (3, 1)],
+
+            "Basket sizes after delete test"
+        )
+
+        print("\nAll small basket size tests passed.")
+
+    finally:
+
+        db_manager.close()
+
+
+# ==================================================
+# Part 6: Full Dataset Basket Size Tests
+# 第六部分：完整数据集购物篮大小测试
+# ==================================================
+
+def test_full_basket_sizes(analytics, basket_summary):
+
+    print("\n========== Full Dataset Basket Size Tests ==========")
+
+    # ==============================================
+    # Test 1: Complete Basket Sizes
+    # 测试1：完整购物篮大小
+    # ==============================================
+
+    print("\n--- Test 1: Full Basket Sizes ---")
+
+    expected_sizes = []
+
+    for basket_id, member_id, date, size, unique in zip(
+        basket_summary["Basket_ID"],
+        basket_summary["Member_number"],
+        basket_summary["Date"],
+        basket_summary["Basket_Size"],
+        basket_summary["Unique_Items"]
+    ):
+
+        expected_sizes.append((
+            basket_id,
+            member_id,
+            date.date().isoformat(),
+            size,
+            unique
+        ))
+
+    expected_sizes = sorted(
+        expected_sizes,
+        key=lambda record: record[0]
+    )
+
+    actual_sizes = analytics.get_basket_sizes()
+
+    print("Total baskets:", len(actual_sizes))
+    print("First five baskets:")
+
+    for record in actual_sizes[:5]:
+
+        print(record)
+
+    check_result(
+        actual_sizes == expected_sizes,
+        "Full basket sizes test"
+    )
+
+    # ==============================================
+    # Test 2: Basket Size Statistics
+    # 测试2：购物篮大小统计
+    # ==============================================
+
+    print("\n--- Test 2: Full Basket Size Statistics ---")
+
+    statistics = (
+        analytics.get_basket_size_statistics()
+    )
+
+    # Use pandas results for independent verification
+    # 使用pandas结果进行独立验证
+    sizes = basket_summary["Basket_Size"]
+
+    expected_statistics = {
+        "total_baskets": len(sizes),
+        "total_records": sizes.sum(),
+        "mean": sizes.mean(),
+        "median": sizes.median(),
+        "min": sizes.min(),
+        "max": sizes.max(),
+        "std": sizes.std()
+    }
+
+    for key in statistics:
+
+        value = statistics[key]
+
+        print(key + ":", value)
+
+        check_result(
+            abs(
+                value - expected_statistics[key]
+            ) < 0.000001,
+            key + " verification"
+        )
+
+    print("Full basket size statistics test passed.")
+
+    # ==============================================
+    # Test 3: Basket Size Distribution
+    # 测试3：购物篮大小频率分布
+    # ==============================================
+
+    print("\n--- Test 3: Full Basket Size Distribution ---")
+
+    # Calculate expected frequencies with pandas
+    # 使用pandas计算预期频率
+    expected_distribution = list(
+        sizes.value_counts().sort_index().items()
+    )
+
+    distribution = (
+        analytics.get_basket_size_distribution()
+    )
+
+    total_baskets = 0
+    total_records = 0
+
+    for size, frequency in distribution:
+
+        print(
+            "Basket size:", size,
+            "| Frequency:", frequency
+        )
+
+        total_baskets += frequency
+
+        total_records += size * frequency
+
+    print("Total baskets:", total_baskets)
+    print("Total purchase records:", total_records)
+
+    check_result(
+        distribution == expected_distribution
+
+        and total_baskets == len(sizes)
+
+        and total_records == sizes.sum(),
+
+        "Full basket size distribution test"
+    )
+
+    # ==============================================
+    # Test 4: Largest Baskets
+    # 测试4：最大购物篮排名
+    # ==============================================
+
+    print("\n--- Test 4: Full Largest Baskets ---")
+
+    expected_largest = sorted(
+        expected_sizes,
+        key=lambda record: (
+            -record[3],
+            record[0]
+        )
+    )
+
+    largest_baskets = (
+        analytics.get_largest_baskets(10)
+    )
+
+    for record in largest_baskets:
+
+        print(record)
+
+    check_result(
+        largest_baskets == expected_largest[:10]
+
+        and analytics.get_largest_baskets(
+            len(expected_sizes)
+        ) == expected_largest,
+
+        "Full largest baskets test"
+    )
+
+    print("\nAll full dataset basket size tests passed.")
+
+
+
+
+# ==================================================
 # Main Test Program
 # 主测试程序
 # ==================================================
@@ -1119,7 +1631,11 @@ def main():
     try:
 
         test_small_dataset()
+
         test_small_activity()
+
+        test_small_basket_sizes()
+
         test_full_dataset()
 
         print("\n==========================================")
