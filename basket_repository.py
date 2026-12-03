@@ -689,3 +689,235 @@ class BasketRepository:
             # 关闭数据库游标
             cursor.close()
 
+
+
+    # ==============================================
+    # 13. Update Purchase Record
+    # 13. 修改商品购买记录
+    # ==============================================
+
+    def update_record(
+        self,
+        record_id,
+        member_id,
+        transaction_date,
+        item_name
+    ):
+
+        # ------------------------------------------
+        # Step 1: Validate Input
+        # 步骤1：验证输入
+        # ------------------------------------------
+
+        if type(record_id) is not int:
+
+            raise ValueError(
+                "Record ID must be an integer."
+            )
+
+        if record_id <= 0:
+
+            raise ValueError(
+                "Record ID must be greater than zero."
+            )
+
+        member_id = self._validate_member_id(
+            member_id
+        )
+
+        transaction_date = self.normalise_date(
+            transaction_date
+        )
+
+        item_name = self._normalise_item_name(
+            item_name
+        )
+
+        # Create the target basket ID
+        # 创建目标购物篮编号
+        new_basket_id = (
+            str(member_id) + "_" + transaction_date
+        )
+
+        # Check whether another transaction is active
+        # 检查是否存在其他未完成的事务
+        if self.connection.in_transaction:
+
+            raise RuntimeError(
+                "Another database transaction is active."
+            )
+
+        cursor = self.connection.cursor()
+
+        try:
+
+            # Start a database transaction
+            # 开始数据库事务
+            cursor.execute("BEGIN IMMEDIATE")
+
+            # --------------------------------------
+            # Step 2: Find the Original Record
+            # 步骤2：查找原始购买记录
+            # --------------------------------------
+
+            cursor.execute("""
+                SELECT basket_id
+                FROM basket_items
+                WHERE record_id = ?
+            """, (record_id,))
+
+            original_record = cursor.fetchone()
+
+            if original_record is None:
+
+                raise ValueError(
+                    "Purchase record does not exist."
+                )
+
+            old_basket_id = original_record[0]
+
+            # --------------------------------------
+            # Step 3: Check or Create Member
+            # 步骤3：检查或创建会员
+            # --------------------------------------
+
+            cursor.execute("""
+                SELECT member_id
+                FROM members
+                WHERE member_id = ?
+            """, (member_id,))
+
+            member = cursor.fetchone()
+
+            if member is None:
+
+                cursor.execute("""
+                    INSERT INTO members (
+                        member_id
+                    )
+                    VALUES (?)
+                """, (member_id,))
+
+            # --------------------------------------
+            # Step 4: Check or Create Item
+            # 步骤4：检查或创建商品
+            # --------------------------------------
+
+            cursor.execute("""
+                SELECT item_id
+                FROM items
+                WHERE item_name = ?
+            """, (item_name,))
+
+            item = cursor.fetchone()
+
+            if item is None:
+
+                cursor.execute("""
+                    INSERT INTO items (
+                        item_name
+                    )
+                    VALUES (?)
+                """, (item_name,))
+
+                item_id = cursor.lastrowid
+
+            else:
+
+                item_id = item[0]
+
+            # --------------------------------------
+            # Step 5: Check or Create Target Basket
+            # 步骤5：检查或创建目标购物篮
+            # --------------------------------------
+
+            cursor.execute("""
+                SELECT basket_id
+                FROM transactions
+                WHERE basket_id = ?
+            """, (new_basket_id,))
+
+            basket = cursor.fetchone()
+
+            if basket is None:
+
+                cursor.execute("""
+                    INSERT INTO transactions (
+                        basket_id,
+                        member_id,
+                        transaction_date
+                    )
+                    VALUES (?, ?, ?)
+                """, (
+                    new_basket_id,
+                    member_id,
+                    transaction_date
+                ))
+
+            # --------------------------------------
+            # Step 6: Update Purchase Record
+            # 步骤6：修改商品购买记录
+            # --------------------------------------
+
+            cursor.execute("""
+                UPDATE basket_items
+
+                SET basket_id = ?,
+                    item_id = ?
+
+                WHERE record_id = ?
+            """, (
+                new_basket_id,
+                item_id,
+                record_id
+            ))
+
+            # --------------------------------------
+            # Step 7: Remove Empty Original Basket
+            # 步骤7：删除原来的空购物篮
+            # --------------------------------------
+
+            if old_basket_id != new_basket_id:
+
+                # Count the records in the original basket
+                # 统计原购物篮中的剩余购买记录
+                cursor.execute("""
+                    SELECT COUNT(*)
+                    FROM basket_items
+                    WHERE basket_id = ?
+                """, (old_basket_id,))
+
+                remaining_records = cursor.fetchone()[0]
+
+                # Remove the basket only when it is empty
+                # 仅在购物篮为空时将其删除
+                if remaining_records == 0:
+
+                    cursor.execute("""
+                        DELETE FROM transactions
+                        WHERE basket_id = ?
+                    """, (old_basket_id,))
+
+            # --------------------------------------
+            # Step 8: Commit Transaction
+            # 步骤8：提交数据库事务
+            # --------------------------------------
+
+            self.connection.commit()
+
+            return record_id
+
+        except Exception:
+
+            # Roll back all changes if an error occurs
+            # 如果发生异常，撤销本次全部修改
+            self.connection.rollback()
+
+            raise
+
+        finally:
+
+            # Close the database cursor
+            # 关闭数据库游标
+            cursor.close()
+

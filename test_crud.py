@@ -489,6 +489,527 @@ def test_add_record(repository):
     print("\nAll add record tests passed.")
 
 
+
+
+# ==================================================
+# 2. Update Record Tests
+# 2. 修改记录测试
+# ==================================================
+
+def test_update_record(repository):
+
+    print("\n========== Update Record Tests ==========")
+
+    # Prepare independent purchase records
+    # 准备专门用于修改功能的购买记录
+    record_id = repository.add_record(
+        6001,
+        "2026-12-03",
+        "apple"
+    )
+
+    other_id = repository.add_record(
+        6001,
+        "2026-12-03",
+        "bread"
+    )
+
+    target_id = repository.add_record(
+        6002,
+        "2026-12-04",
+        "whole milk"
+    )
+
+    # ==============================================
+    # Test 1: Update Item Name
+    # 测试1：修改商品名称
+    # ==============================================
+
+    print("\n--- Test 1: Update Item Name ---")
+
+    before = get_table_counts(
+        repository.connection
+    )
+
+    updated_id = repository.update_record(
+        record_id,
+        6001,
+        "2026-12-03",
+        "bread"
+    )
+
+    records = repository.get_all_records()
+
+    expected_record = (
+        record_id,
+        "6001_2026-12-03",
+        6001,
+        "2026-12-03",
+        "bread"
+    )
+
+    after = get_table_counts(
+        repository.connection
+    )
+
+    print("Updated record:", expected_record)
+
+    check_result(
+        updated_id == record_id
+        and expected_record in records
+        and before == after,
+        "Update item name test"
+    )
+
+    # ==============================================
+    # Test 2: Update Transaction Date
+    # 测试2：修改购买日期
+    # ==============================================
+
+    print("\n--- Test 2: Update Transaction Date ---")
+
+    before = get_table_counts(
+        repository.connection
+    )
+
+    repository.update_record(
+        record_id,
+        6001,
+        "2026-12-05",
+        "bread"
+    )
+
+    records = repository.get_all_records()
+
+    after = get_table_counts(
+        repository.connection
+    )
+
+    expected_record = (
+        record_id,
+        "6001_2026-12-05",
+        6001,
+        "2026-12-05",
+        "bread"
+    )
+
+    other_record = (
+        other_id,
+        "6001_2026-12-03",
+        6001,
+        "2026-12-03",
+        "bread"
+    )
+
+    check_result(
+        expected_record in records
+        and other_record in records
+        and after["transactions"]
+        == before["transactions"] + 1
+        and after["basket_items"]
+        == before["basket_items"],
+        "Update transaction date test"
+    )
+
+    # ==============================================
+    # Test 3: Move Record to Existing Basket
+    # 测试3：将购买记录移动至已有购物篮
+    # ==============================================
+
+    print("\n--- Test 3: Move to Existing Basket ---")
+
+    before = get_table_counts(
+        repository.connection
+    )
+
+    repository.update_record(
+        record_id,
+        6002,
+        "2026-12-04",
+        "bread"
+    )
+
+    records = repository.get_all_records()
+
+    expected_record = (
+        record_id,
+        "6002_2026-12-04",
+        6002,
+        "2026-12-04",
+        "bread"
+    )
+
+    target_record = (
+        target_id,
+        "6002_2026-12-04",
+        6002,
+        "2026-12-04",
+        "whole milk"
+    )
+
+    after = get_table_counts(
+        repository.connection
+    )
+
+    old_records = repository.filter_records(
+        member_id=6001,
+        start_date="2026-12-05",
+        end_date="2026-12-05"
+    )
+
+    print("Old basket records:", len(old_records))
+
+    check_result(
+        expected_record in records
+        and target_record in records
+        and len(old_records) == 0
+        and after["transactions"]
+        == before["transactions"] - 1
+        and after["basket_items"]
+        == before["basket_items"],
+        "Move to existing basket test"
+    )
+
+    # ==============================================
+    # Test 4: New Member, Item and Basket
+    # 测试4：修改为新会员、新商品和新购物篮
+    # ==============================================
+
+    print("\n--- Test 4: Update to New Values ---")
+
+    before = get_table_counts(
+        repository.connection
+    )
+
+    repository.update_record(
+        record_id,
+        6003,
+        "2026-12-06",
+        "orange"
+    )
+
+    records = repository.get_all_records()
+
+    expected_record = (
+        record_id,
+        "6003_2026-12-06",
+        6003,
+        "2026-12-06",
+        "orange"
+    )
+
+    after = get_table_counts(
+        repository.connection
+    )
+
+    check_result(
+        expected_record in records
+        and after["members"]
+        == before["members"] + 1
+        and after["items"]
+        == before["items"] + 1
+        and after["transactions"]
+        == before["transactions"] + 1
+        and after["basket_items"]
+        == before["basket_items"],
+        "Update to new values test"
+    )
+
+    # ==============================================
+    # Test 5: Input Standardisation
+    # 测试5：输入标准化
+    # ==============================================
+
+    print("\n--- Test 5: Input Standardisation ---")
+
+    before = get_table_counts(
+        repository.connection
+    )
+
+    before_records = repository.get_all_records()
+
+    repository.update_record(
+        record_id,
+        6003,
+        "06-12-2026",
+        "  ORANGE  "
+    )
+
+    after = get_table_counts(
+        repository.connection
+    )
+
+    after_records = repository.get_all_records()
+
+    check_result(
+        before == after
+        and before_records == after_records,
+        "Update input standardisation test"
+    )
+
+    # ==============================================
+    # Test 6: Update with Identical Values
+    # 测试6：使用相同数据进行修改
+    # ==============================================
+
+    print("\n--- Test 6: Identical Values ---")
+
+    before = get_table_counts(
+        repository.connection
+    )
+
+    before_records = repository.get_all_records()
+
+    updated_id = repository.update_record(
+        record_id,
+        6003,
+        "2026-12-06",
+        "orange"
+    )
+
+    after = get_table_counts(
+        repository.connection
+    )
+
+    after_records = repository.get_all_records()
+
+    check_result(
+        updated_id == record_id
+        and before == after
+        and before_records == after_records,
+        "Identical values update test"
+    )
+
+    # ==============================================
+    # Test 7: Invalid Inputs
+    # 测试7：无效输入
+    # ==============================================
+
+    print("\n--- Test 7: Invalid Inputs ---")
+
+    missing_id = max(
+        record[0]
+        for record in repository.get_all_records()
+    ) + 1
+
+    invalid_cases = [
+        (
+            "Non-existing record",
+            missing_id,
+            6004,
+            "2026-12-06",
+            "test product"
+        ),
+        (
+            "Invalid record ID",
+            -1,
+            6003,
+            "2026-12-06",
+            "orange"
+        ),
+        (
+            "Invalid record ID type",
+            "1",
+            6003,
+            "2026-12-06",
+            "orange"
+        ),
+        (
+            "Invalid member ID",
+            record_id,
+            -1,
+            "2026-12-06",
+            "orange"
+        ),
+        (
+            "Invalid date",
+            record_id,
+            6003,
+            "2026-02-30",
+            "orange"
+        ),
+        (
+            "Invalid item name",
+            record_id,
+            6003,
+            "2026-12-06",
+            "   "
+        )
+    ]
+
+    for case in invalid_cases:
+
+        test_name = case[0]
+
+        before = get_table_counts(
+            repository.connection
+        )
+
+        before_records = repository.get_all_records()
+
+        try:
+
+            repository.update_record(
+                case[1],
+                case[2],
+                case[3],
+                case[4]
+            )
+
+        except ValueError as error:
+
+            print("Validation message:", error)
+
+        else:
+
+            raise RuntimeError(
+                test_name + " test failed."
+            )
+
+        after = get_table_counts(
+            repository.connection
+        )
+
+        after_records = repository.get_all_records()
+
+        check_result(
+            before == after
+            and before_records == after_records
+            and not repository.connection.in_transaction,
+            test_name + " test"
+        )
+
+    # ==============================================
+    # Test 8: Transaction Rollback
+    # 测试8：数据库事务回滚
+    # ==============================================
+
+    print("\n--- Test 8: Update Transaction Rollback ---")
+
+    before = get_table_counts(
+        repository.connection
+    )
+
+    before_records = repository.get_all_records()
+
+    cursor = repository.connection.cursor()
+
+    try:
+
+        # Simulate a failure after the record is updated
+        # 模拟购买记录修改后发生的数据库异常
+        cursor.execute("""
+            CREATE TEMP TRIGGER test_update_failure
+            AFTER UPDATE ON basket_items
+            BEGIN
+                SELECT RAISE(
+                    ABORT,
+                    'Simulated update failure'
+                );
+            END;
+        """)
+
+        repository.connection.commit()
+
+        try:
+
+            repository.update_record(
+                record_id,
+                6004,
+                "2026-12-07",
+                "test product"
+            )
+
+        except sqlite3.IntegrityError as error:
+
+            print("Simulated failure:", error)
+
+        else:
+
+            raise RuntimeError(
+                "Update rollback test failed."
+            )
+
+    finally:
+
+        cursor.execute("""
+            DROP TRIGGER IF EXISTS test_update_failure
+        """)
+
+        repository.connection.commit()
+
+        cursor.close()
+
+    after = get_table_counts(
+        repository.connection
+    )
+
+    after_records = repository.get_all_records()
+
+    print("Before failed operation:", before)
+    print("After failed operation:", after)
+
+    check_result(
+        before == after
+        and before_records == after_records,
+        "Update transaction rollback test"
+    )
+
+    # ==============================================
+    # Test 9: Database Integrity
+    # 测试9：数据库完整性
+    # ==============================================
+
+    print("\n--- Test 9: Database Integrity ---")
+
+    cursor = repository.connection.cursor()
+
+    try:
+
+        cursor.execute("PRAGMA foreign_key_check")
+
+        violations = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT COUNT(*)
+            FROM transactions
+
+            LEFT JOIN basket_items
+            ON transactions.basket_id =
+               basket_items.basket_id
+
+            WHERE basket_items.record_id IS NULL
+        """)
+
+        empty_baskets = cursor.fetchone()[0]
+
+        print("Foreign key violations:", len(violations))
+        print("Empty baskets:", empty_baskets)
+
+        check_result(
+            len(violations) == 0
+            and empty_baskets == 0,
+            "Update database integrity test"
+        )
+
+    finally:
+
+        cursor.close()
+
+    print("\nFinal table counts:")
+
+    counts = get_table_counts(
+        repository.connection
+    )
+
+    for table in counts:
+
+        print(table + ":", counts[table])
+
+    print("\nAll update record tests passed.")
+
+
+
 # ==================================================
 # Main Test Program
 # 主测试程序
@@ -521,6 +1042,10 @@ def main():
         # Execute add record tests
         # 执行新增记录测试
         test_add_record(repository)
+
+        # Execute update record tests
+        # 执行修改记录测试
+        test_update_record(repository)
 
         print("\n==========================================")
         print("All CRUD tests completed successfully.")
