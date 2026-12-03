@@ -1009,6 +1009,476 @@ def test_update_record(repository):
     print("\nAll update record tests passed.")
 
 
+# ==================================================
+# 3. Delete Record Tests
+# 3. 删除记录测试
+# ==================================================
+
+def test_delete_record(repository):
+
+    print("\n========== Delete Record Tests ==========")
+
+    # Prepare purchase records for deletion tests
+    # 准备用于删除功能测试的购买记录
+    first_id = repository.add_record(
+        7001,
+        "2026-12-03",
+        "delete test product"
+    )
+
+    duplicate_id = repository.add_record(
+        7001,
+        "2026-12-03",
+        "delete test product"
+    )
+
+    single_id = repository.add_record(
+        7002,
+        "2026-12-04",
+        "whole milk"
+    )
+
+    # ==============================================
+    # Test 1: Delete One Duplicate Record
+    # 测试1：删除一条重复购买记录
+    # ==============================================
+
+    print("\n--- Test 1: Delete Duplicate Record ---")
+
+    before = get_table_counts(
+        repository.connection
+    )
+
+    before_records = repository.get_all_records()
+
+    deleted_id = repository.delete_record(
+        duplicate_id
+    )
+
+    after = get_table_counts(
+        repository.connection
+    )
+
+    after_records = repository.get_all_records()
+
+    # Calculate expected remaining records
+    # 计算预期剩余购买记录
+    expected_records = []
+
+    for record in before_records:
+
+        if record[0] != duplicate_id:
+
+            expected_records.append(record)
+
+    expected_remaining = (
+        first_id,
+        "7001_2026-12-03",
+        7001,
+        "2026-12-03",
+        "delete test product"
+    )
+
+    print("Deleted record ID:", deleted_id)
+    print("Remaining duplicate ID:", first_id)
+
+    check_result(
+        deleted_id == duplicate_id
+        and after_records == expected_records
+        and expected_remaining in after_records
+        and after["basket_items"]
+        == before["basket_items"] - 1
+        and after["transactions"]
+        == before["transactions"]
+        and after["members"] == before["members"]
+        and after["items"] == before["items"],
+        "Delete duplicate record test"
+    )
+
+    # ==============================================
+    # Test 2: Delete Last Record in Basket
+    # 测试2：删除购物篮中的最后一条记录
+    # ==============================================
+
+    print("\n--- Test 2: Delete Last Basket Record ---")
+
+    before = get_table_counts(
+        repository.connection
+    )
+
+    before_records = repository.get_all_records()
+
+    repository.delete_record(first_id)
+
+    after = get_table_counts(
+        repository.connection
+    )
+
+    after_records = repository.get_all_records()
+
+    expected_records = []
+
+    for record in before_records:
+
+        if record[0] != first_id:
+
+            expected_records.append(record)
+
+    # Check whether the empty basket was removed
+    # 检查空购物篮是否已经删除
+    cursor = repository.connection.cursor()
+
+    try:
+
+        cursor.execute("""
+            SELECT basket_id
+            FROM transactions
+            WHERE basket_id = ?
+        """, ("7001_2026-12-03",))
+
+        old_basket = cursor.fetchone()
+
+    finally:
+
+        cursor.close()
+
+    print("Deleted record ID:", first_id)
+    print("Original basket:", old_basket)
+
+    check_result(
+        after_records == expected_records
+        and old_basket is None
+        and after["transactions"]
+        == before["transactions"] - 1
+        and after["basket_items"]
+        == before["basket_items"] - 1,
+        "Empty basket cleanup test"
+    )
+
+    # ==============================================
+    # Test 3: Preserve Members and Items
+    # 测试3：保留会员及商品基础信息
+    # ==============================================
+
+    print("\n--- Test 3: Preserve Members and Items ---")
+
+    cursor = repository.connection.cursor()
+
+    try:
+
+        cursor.execute("""
+            SELECT member_id
+            FROM members
+            WHERE member_id = ?
+        """, (7001,))
+
+        member = cursor.fetchone()
+
+        cursor.execute("""
+            SELECT item_name
+            FROM items
+            WHERE item_name = ?
+        """, ("delete test product",))
+
+        item = cursor.fetchone()
+
+    finally:
+
+        cursor.close()
+
+    print("Remaining member:", member)
+    print("Remaining item:", item)
+
+    check_result(
+        member == (7001,)
+        and item == ("delete test product",),
+        "Member and item preservation test"
+    )
+
+    # ==============================================
+    # Test 4: Non-existing Record
+    # 测试4：不存在的购买记录
+    # ==============================================
+
+    print("\n--- Test 4: Non-existing Record ---")
+
+    before = get_table_counts(
+        repository.connection
+    )
+
+    before_records = repository.get_all_records()
+
+    # Try deleting an already deleted record
+    # 尝试再次删除已经删除的记录
+    try:
+
+        repository.delete_record(first_id)
+
+    except ValueError as error:
+
+        print("Validation message:", error)
+
+    else:
+
+        raise RuntimeError(
+            "Non-existing record test failed."
+        )
+
+    after = get_table_counts(
+        repository.connection
+    )
+
+    after_records = repository.get_all_records()
+
+    check_result(
+        before == after
+        and before_records == after_records
+        and not repository.connection.in_transaction,
+        "Non-existing record test"
+    )
+
+    # ==============================================
+    # Test 5: Invalid Record IDs
+    # 测试5：无效购买记录编号
+    # ==============================================
+
+    print("\n--- Test 5: Invalid Record IDs ---")
+
+    invalid_cases = [
+        ("Negative record ID", -1),
+        ("Zero record ID", 0),
+        ("String record ID", "1"),
+        ("Boolean record ID", True),
+        ("Empty record ID", None)
+    ]
+
+    for case in invalid_cases:
+
+        test_name = case[0]
+        invalid_id = case[1]
+
+        before = get_table_counts(
+            repository.connection
+        )
+
+        before_records = repository.get_all_records()
+
+        try:
+
+            repository.delete_record(invalid_id)
+
+        except ValueError as error:
+
+            print("Validation message:", error)
+
+        else:
+
+            raise RuntimeError(
+                test_name + " test failed."
+            )
+
+        after = get_table_counts(
+            repository.connection
+        )
+
+        after_records = repository.get_all_records()
+
+        check_result(
+            before == after
+            and before_records == after_records
+            and not repository.connection.in_transaction,
+            test_name + " test"
+        )
+
+    # ==============================================
+    # Test 6: Transaction Rollback
+    # 测试6：数据库事务回滚
+    # ==============================================
+
+    print("\n--- Test 6: Delete Transaction Rollback ---")
+
+    before = get_table_counts(
+        repository.connection
+    )
+
+    before_records = repository.get_all_records()
+
+    cursor = repository.connection.cursor()
+
+    try:
+
+        # Simulate failure during empty basket cleanup
+        # 模拟清理空购物篮时发生的数据库异常
+        cursor.execute("""
+            CREATE TEMP TRIGGER test_delete_failure
+            BEFORE DELETE ON transactions
+            BEGIN
+                SELECT RAISE(
+                    ABORT,
+                    'Simulated delete failure'
+                );
+            END;
+        """)
+
+        repository.connection.commit()
+
+        try:
+
+            repository.delete_record(single_id)
+
+        except sqlite3.IntegrityError as error:
+
+            print("Simulated failure:", error)
+
+            check_result(
+                str(error) == "Simulated delete failure",
+                "Expected database failure test"
+            )
+
+        else:
+
+            raise RuntimeError(
+                "Delete rollback test failed."
+            )
+
+        after = get_table_counts(
+            repository.connection
+        )
+
+        after_records = repository.get_all_records()
+
+        print("Before failed operation:", before)
+        print("After failed operation:", after)
+
+        check_result(
+            before == after
+            and before_records == after_records
+            and not repository.connection.in_transaction,
+            "Delete transaction rollback test"
+        )
+
+    finally:
+
+        # Ensure no unfinished transaction remains
+        # 确保没有未完成的事务
+        if repository.connection.in_transaction:
+
+            repository.connection.rollback()
+
+        # Remove the temporary testing trigger
+        # 删除临时测试触发器
+        cursor.execute("""
+            DROP TRIGGER IF EXISTS test_delete_failure
+        """)
+
+        repository.connection.commit()
+
+        cursor.close()
+
+    # ==============================================
+    # Test 7: Delete After Rollback
+    # 测试7：回滚后重新执行删除
+    # ==============================================
+
+    print("\n--- Test 7: Delete After Rollback ---")
+
+    before = get_table_counts(
+        repository.connection
+    )
+
+    before_records = repository.get_all_records()
+
+    deleted_id = repository.delete_record(single_id)
+
+    after = get_table_counts(
+        repository.connection
+    )
+
+    after_records = repository.get_all_records()
+
+    expected_records = []
+
+    for record in before_records:
+
+        if record[0] != single_id:
+
+            expected_records.append(record)
+
+    check_result(
+        deleted_id == single_id
+        and after_records == expected_records
+        and after["basket_items"]
+        == before["basket_items"] - 1
+        and after["transactions"]
+        == before["transactions"] - 1
+        and after["members"] == before["members"]
+        and after["items"] == before["items"],
+        "Delete after rollback test"
+    )
+
+    # ==============================================
+    # Test 8: Database Integrity
+    # 测试8：数据库完整性
+    # ==============================================
+
+    print("\n--- Test 8: Database Integrity ---")
+
+    cursor = repository.connection.cursor()
+
+    try:
+
+        cursor.execute("PRAGMA foreign_key_check")
+
+        violations = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT COUNT(*)
+            FROM transactions
+
+            LEFT JOIN basket_items
+            ON transactions.basket_id =
+               basket_items.basket_id
+
+            WHERE basket_items.record_id IS NULL
+        """)
+
+        empty_baskets = cursor.fetchone()[0]
+
+        print("Foreign key violations:", len(violations))
+        print("Empty baskets:", empty_baskets)
+
+        check_result(
+            len(violations) == 0
+            and empty_baskets == 0,
+            "Delete database integrity test"
+        )
+
+    finally:
+
+        cursor.close()
+
+    print("\nFinal table counts:")
+
+    counts = get_table_counts(
+        repository.connection
+    )
+
+    for table in counts:
+
+        print(table + ":", counts[table])
+
+    check_result(
+        counts == {
+            "members": 7,
+            "items": 5,
+            "transactions": 6,
+            "basket_items": 9
+        },
+        "Final database state test"
+    )
+
+    print("\nAll delete record tests passed.")
+
 
 # ==================================================
 # Main Test Program
@@ -1046,6 +1516,10 @@ def main():
         # Execute update record tests
         # 执行修改记录测试
         test_update_record(repository)
+
+        # Execute delete record tests
+        # 执行删除记录测试
+        test_delete_record(repository)
 
         print("\n==========================================")
         print("All CRUD tests completed successfully.")

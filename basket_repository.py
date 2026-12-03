@@ -921,3 +921,124 @@ class BasketRepository:
             # 关闭数据库游标
             cursor.close()
 
+
+
+    # ==============================================
+    # 14. Delete Purchase Record
+    # 14. 删除商品购买记录
+    # ==============================================
+
+    def delete_record(self, record_id):
+
+        # ------------------------------------------
+        # Step 1: Validate Record ID
+        # 步骤1：验证购买记录编号
+        # ------------------------------------------
+
+        if type(record_id) is not int:
+
+            raise ValueError(
+                "Record ID must be an integer."
+            )
+
+        if record_id <= 0:
+
+            raise ValueError(
+                "Record ID must be greater than zero."
+            )
+
+        # Check for an active database transaction
+        # 检查是否存在未完成的数据库事务
+        if self.connection.in_transaction:
+
+            raise RuntimeError(
+                "Another database transaction is active."
+            )
+
+        cursor = self.connection.cursor()
+
+        try:
+
+            # Start a database transaction
+            # 开始数据库事务
+            cursor.execute("BEGIN IMMEDIATE")
+
+            # --------------------------------------
+            # Step 2: Find the Purchase Record
+            # 步骤2：查找购买记录
+            # --------------------------------------
+
+            cursor.execute("""
+                SELECT basket_id
+                FROM basket_items
+                WHERE record_id = ?
+            """, (record_id,))
+
+            record = cursor.fetchone()
+
+            if record is None:
+
+                raise ValueError(
+                    "Purchase record does not exist."
+                )
+
+            basket_id = record[0]
+
+            # --------------------------------------
+            # Step 3: Delete Purchase Record
+            # 步骤3：删除指定购买记录
+            # --------------------------------------
+
+            cursor.execute("""
+                DELETE FROM basket_items
+                WHERE record_id = ?
+            """, (record_id,))
+
+            # --------------------------------------
+            # Step 4: Check Remaining Records
+            # 步骤4：检查购物篮中的剩余记录
+            # --------------------------------------
+
+            cursor.execute("""
+                SELECT COUNT(*)
+                FROM basket_items
+                WHERE basket_id = ?
+            """, (basket_id,))
+
+            remaining_records = cursor.fetchone()[0]
+
+            # --------------------------------------
+            # Step 5: Remove Empty Basket
+            # 步骤5：删除空购物篮
+            # --------------------------------------
+
+            if remaining_records == 0:
+
+                cursor.execute("""
+                    DELETE FROM transactions
+                    WHERE basket_id = ?
+                """, (basket_id,))
+
+            # --------------------------------------
+            # Step 6: Commit Transaction
+            # 步骤6：提交数据库事务
+            # --------------------------------------
+
+            self.connection.commit()
+
+            return record_id
+
+        except Exception:
+
+            # Roll back all changes if an error occurs
+            # 如果发生异常，撤销本次全部修改
+            self.connection.rollback()
+
+            raise
+
+        finally:
+
+            # Close the database cursor
+            # 关闭数据库游标
+            cursor.close()
+
