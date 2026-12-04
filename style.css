@@ -1,0 +1,141 @@
+
+/* Main page */
+
+.block-container {
+    padding-top: 2.2rem;
+    padding-bottom: 2rem;
+    max-width: 1600px;
+}
+
+/* Sidebar */
+
+[data-testid="stSidebar"] {
+    background-color: #30204F !important;
+}
+
+[data-testid="stSidebarUserContent"] {
+    padding-top: 1.5rem;
+}
+
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+    gap: 0.5rem !important;
+}
+
+[data-testid="stSidebar"] hr {
+    margin: 0.8rem 0 !important;
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Sidebar navigation */
+
+.st-key-sidebar_navigation button {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    min-height: 44px;
+    padding: 10px 14px !important;
+    border-radius: 8px !important;
+    border: 1px solid transparent !important;
+    border-left: 3px solid transparent !important;
+    background-color: transparent !important;
+    color: #E8E0F5 !important;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+/* Navigation text */
+
+.st-key-sidebar_navigation button p {
+    font-size: 15px !important;
+    color: inherit !important;
+}
+
+/* Hover effect */
+
+.st-key-sidebar_navigation button:hover {
+    background-color: #493368 !important;
+    color: #FFFFFF !important;
+}
+
+/* Active navigation */
+
+.st-key-sidebar_navigation button[kind="primary"],
+.st-key-sidebar_navigation button[data-testid="stBaseButton-primary"] {
+    background-color: #64449A !important;
+    border-left: 3px solid #C4B5FD !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+}
+
+/* Keyboard navigation */
+
+.st-key-sidebar_navigation button:focus-visible {
+    outline: 2px solid #C4B5FD !important;
+    outline-offset: 2px;
+}
+
+/* Metric cards */
+
+[data-testid="stMetric"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid #E6E0EF !important;
+    border-radius: 12px !important;
+    padding: 18px !important;
+    box-shadow: 0 3px 10px rgba(48, 32, 79, 0.05);
+}
+
+[data-testid="stMetricValue"] {
+    color: #30204F;
+    font-weight: 600;
+}
+
+/* Content cards */
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: #FFFFFF;
+    border-radius: 12px;
+}
+
+/* General buttons */
+
+.stButton button,
+.stDownloadButton button,
+.stFormSubmitButton button {
+    border-radius: 8px !important;
+    font-weight: 500;
+}
+
+/* Data tables */
+
+[data-testid="stDataFrame"] {
+    border-radius: 10px;
+    overflow: hidden;
+}
+/* Final sidebar alignment */
+
+.st-key-sidebar_navigation button {
+    justify-content: flex-start !important;
+    text-align: left !important;
+    min-height: 40px !important;
+    padding: 8px 14px !important;
+}
+
+/* Align icons and text */
+
+.st-key-sidebar_navigation button > div {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    gap: 12px !important;
+}
+
+.st-key-sidebar_navigation button p {
+    text-align: left !important;
+    margin: 0 !important;
+}
+
+/* Reduce navigation spacing */
+
+.st-key-sidebar_navigation [data-testid="stVerticalBlock"] {
+    gap: 4px !important;
+}
