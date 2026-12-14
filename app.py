@@ -1,3 +1,27 @@
+# Support direct execution from PyCharm
+# 支持通过 PyCharm 直接启动网页
+
+import sys
+from pathlib import Path
+from streamlit.runtime.scriptrunner import get_script_run_ctx
+
+if __name__ == "__main__":
+    if get_script_run_ctx(suppress_warning=True) is None:
+
+        from streamlit.web import cli as stcli
+
+        sys.argv = [
+            "streamlit",
+            "run",
+            str(Path(__file__).resolve()),
+            "--server.address",
+            "127.0.0.1",
+            "--server.port",
+            "8501"
+        ]
+
+        sys.exit(stcli.main())
+
 
 import os
 import io
@@ -32,7 +56,7 @@ from app_services import (
 # ==================================================
 
 st.set_page_config(
-    page_title="BasketIQ | Retail Analytics",
+    page_title="Supermarket Basket Data Management and AI-Ready Analytics System",
     page_icon="🛒",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -1659,6 +1683,17 @@ class StreamlitDashboard:
 
         page = self.show_sidebar()
 
+        # Display the full system title
+        # 显示完整系统名称
+        st.markdown(
+            """
+            <div class="system-title">
+                Supermarket Basket Data Management and AI-Ready Analytics System
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
         notice = st.session_state.pop(
             "notice",
             None
@@ -1785,5 +1820,4 @@ def main():
 # ==================================================
 
 if __name__ == "__main__":
-
     main()

@@ -2,7 +2,7 @@
 /* Main page */
 
 .block-container {
-    padding-top: 2.2rem;
+    padding-top: 5rem !important;
     padding-bottom: 2rem;
     max-width: 1600px;
 }
@@ -138,4 +138,18 @@
 
 .st-key-sidebar_navigation [data-testid="stVerticalBlock"] {
     gap: 4px !important;
+}
+/* System title */
+.system-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #30204F;
+    line-height: 1.4;
+    letter-spacing: -0.4px;
+    padding-bottom: 16px;
+    margin-top: 0;
+    margin-bottom: 12px;
+    border-bottom: 2px solid #E6E0EF;
+    white-space: normal;
+    overflow-wrap: break-word;
 }
