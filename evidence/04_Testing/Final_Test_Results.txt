@@ -1,0 +1,1865 @@
+﻿BasketIQ Final Regression Testing
+
+========== test_database.py ==========
+==========================================
+Database Testing
+==========================================
+All required columns are present.
+
+Dataset loaded successfully.
+
+========== Initial Data Validation ==========
+
+Missing values:
+Member_number      0
+Date               0
+itemDescription    0
+dtype: int64
+
+Original duplicate records: 759
+Duplicate handling policy: Retain duplicates.
+
+Invalid member numbers: 0
+Standardised product names: 823
+Invalid product names: 0
+Invalid or missing dates: 0
+
+Removed invalid records: 0
+
+Date features extracted successfully.
+Basket IDs created successfully.
+
+First five baskets:
+Basket_ID
+1000_2014-06-24                    [whole milk, pastry, salty snack]
+1000_2015-03-15    [sausage, whole milk, semi-finished bread, yog...
+1000_2015-05-27                           [soda, pickled vegetables]
+1000_2015-07-24                       [canned beer, misc. beverages]
+1000_2015-11-25                          [sausage, hygiene articles]
+Name: itemDescription, dtype: object
+
+First five basket summaries:
+         Basket_ID  Member_number       Date  Basket_Size  Unique_Items
+0  1000_2014-06-24           1000 2014-06-24            3             3
+1  1000_2015-03-15           1000 2015-03-15            4             4
+2  1000_2015-05-27           1000 2015-05-27            2             2
+3  1000_2015-07-24           1000 2015-07-24            2             2
+4  1000_2015-11-25           1000 2015-11-25            2             2
+
+Basket size statistics:
+count     14963.0
+mean     2.590724
+std      1.117469
+min           2.0
+25%           2.0
+50%           2.0
+75%           3.0
+max          11.0
+Name: Basket_Size, dtype: Float64
+
+========== Data Quality Verification ==========
+
+Final missing values:
+Member_number      0
+Date               0
+itemDescription    0
+Year               0
+Month              0
+Day                0
+Weekday            0
+Basket_ID          0
+dtype: int64
+
+Duplicate records after cleaning: 759
+
+All data quality checks passed.
+
+Database connected successfully.
+Database path: :memory:
+
+--- Test 1: Table Creation ---
+Members table is ready.
+Items table is ready.
+Transactions table is ready.
+Basket_items table is ready.
+
+All database tables are ready.
+
+========== Database Tables ==========
+basket_items
+items
+members
+transactions
+
+All required tables exist.
+Foreign key constraints are enabled.
+Database table verification passed.
+Table creation test passed.
+
+--- Test 2: Index Creation ---
+Transaction date index is ready.
+Basket ID index is ready.
+Item ID index is ready.
+
+All database indexes are ready.
+
+========== Database Indexes ==========
+Index: idx_basket_items_basket_id | Table: basket_items
+Index: idx_basket_items_item_id | Table: basket_items
+Index: idx_transaction_date | Table: transactions
+
+All required indexes exist.
+Database index verification passed.
+Index creation test passed.
+
+--- Test 3: Initial Data Import ---
+
+Members inserted: 3898
+Items inserted: 167
+Transactions inserted: 14963
+Basket item records inserted: 38765
+
+Data imported successfully.
+Initial data import test passed.
+
+--- Test 4: Database Integrity ---
+
+========== Database Integrity Verification ==========
+
+--- Record Count Verification ---
+members: Expected = 3898, Actual = 3898
+items: Expected = 167, Actual = 167
+transactions: Expected = 14963, Actual = 14963
+basket_items: Expected = 38765, Actual = 38765
+Record count verification passed.
+
+--- Foreign Key Integrity ---
+Foreign key violations: 0
+Foreign key verification passed.
+
+--- Basket Completeness ---
+Empty baskets: 0
+Basket completeness verification passed.
+
+--- Data Consistency ---
+Database records match cleaned data.
+Data consistency verification passed.
+
+--- Duplicate Preservation ---
+Expected duplicate records: 759
+Actual duplicate records: 759
+Duplicate preservation verification passed.
+
+All database integrity checks passed.
+Database integrity test passed.
+
+--- Test 5: Repeated Data Import ---
+
+Database already contains data.
+Initial data import skipped.
+
+========== Database Integrity Verification ==========
+
+--- Record Count Verification ---
+members: Expected = 3898, Actual = 3898
+items: Expected = 167, Actual = 167
+transactions: Expected = 14963, Actual = 14963
+basket_items: Expected = 38765, Actual = 38765
+Record count verification passed.
+
+--- Foreign Key Integrity ---
+Foreign key violations: 0
+Foreign key verification passed.
+
+--- Basket Completeness ---
+Empty baskets: 0
+Basket completeness verification passed.
+
+--- Data Consistency ---
+Database records match cleaned data.
+Data consistency verification passed.
+
+--- Duplicate Preservation ---
+Expected duplicate records: 759
+Actual duplicate records: 759
+Duplicate preservation verification passed.
+
+All database integrity checks passed.
+Repeated data import test passed.
+
+==========================================
+All database tests passed.
+==========================================
+
+Database connection closed.
+PASSED: test_database.py
+
+========== test_repository.py ==========
+==========================================
+Basket Repository Testing
+==========================================
+All required columns are present.
+
+Dataset loaded successfully.
+
+========== Initial Data Validation ==========
+
+Missing values:
+Member_number      0
+Date               0
+itemDescription    0
+dtype: int64
+
+Original duplicate records: 759
+Duplicate handling policy: Retain duplicates.
+
+Invalid member numbers: 0
+Standardised product names: 823
+Invalid product names: 0
+Invalid or missing dates: 0
+
+Removed invalid records: 0
+
+Date features extracted successfully.
+Basket IDs created successfully.
+
+First five baskets:
+Basket_ID
+1000_2014-06-24                    [whole milk, pastry, salty snack]
+1000_2015-03-15    [sausage, whole milk, semi-finished bread, yog...
+1000_2015-05-27                           [soda, pickled vegetables]
+1000_2015-07-24                       [canned beer, misc. beverages]
+1000_2015-11-25                          [sausage, hygiene articles]
+Name: itemDescription, dtype: object
+
+First five basket summaries:
+         Basket_ID  Member_number       Date  Basket_Size  Unique_Items
+0  1000_2014-06-24           1000 2014-06-24            3             3
+1  1000_2015-03-15           1000 2015-03-15            4             4
+2  1000_2015-05-27           1000 2015-05-27            2             2
+3  1000_2015-07-24           1000 2015-07-24            2             2
+4  1000_2015-11-25           1000 2015-11-25            2             2
+
+Basket size statistics:
+count     14963.0
+mean     2.590724
+std      1.117469
+min           2.0
+25%           2.0
+50%           2.0
+75%           3.0
+max          11.0
+Name: Basket_Size, dtype: Float64
+
+========== Data Quality Verification ==========
+
+Final missing values:
+Member_number      0
+Date               0
+itemDescription    0
+Year               0
+Month              0
+Day                0
+Weekday            0
+Basket_ID          0
+dtype: int64
+
+Duplicate records after cleaning: 759
+
+All data quality checks passed.
+
+Database connected successfully.
+Database path: :memory:
+Members table is ready.
+Items table is ready.
+Transactions table is ready.
+Basket_items table is ready.
+
+All database tables are ready.
+Transaction date index is ready.
+Basket ID index is ready.
+Item ID index is ready.
+
+All database indexes are ready.
+
+Members inserted: 3898
+Items inserted: 167
+Transactions inserted: 14963
+Basket item records inserted: 38765
+
+Data imported successfully.
+Test database initialisation passed.
+
+========== Database Integrity Verification ==========
+
+--- Record Count Verification ---
+members: Expected = 3898, Actual = 3898
+items: Expected = 167, Actual = 167
+transactions: Expected = 14963, Actual = 14963
+basket_items: Expected = 38765, Actual = 38765
+Record count verification passed.
+
+--- Foreign Key Integrity ---
+Foreign key violations: 0
+Foreign key verification passed.
+
+--- Basket Completeness ---
+Empty baskets: 0
+Basket completeness verification passed.
+
+--- Data Consistency ---
+Database records match cleaned data.
+Data consistency verification passed.
+
+--- Duplicate Preservation ---
+Expected duplicate records: 759
+Actual duplicate records: 759
+Duplicate preservation verification passed.
+
+All database integrity checks passed.
+
+========== Purchase Records Test ==========
+Expected records: 38765
+Actual records: 38765
+All records retrieval test passed.
+
+First five purchase records:
+(1, '1808_2015-07-21', 1808, '2015-07-21', 'tropical fruit')
+(2, '2552_2015-01-05', 2552, '2015-01-05', 'whole milk')
+(3, '2300_2015-09-19', 2300, '2015-09-19', 'pip fruit')
+(4, '1187_2015-12-12', 1187, '2015-12-12', 'other vegetables')
+(5, '3037_2015-02-01', 3037, '2015-02-01', 'whole milk')
+
+========== Member Search ==========
+Member ID: 1808
+Expected records: 10
+Actual records: 10
+Existing member search test passed.
+Non-existing member search test passed.
+Validation message: Member ID must be greater than zero.
+Invalid member ID test passed.
+All member search tests passed.
+
+========== Item Search ==========
+Item name: whole milk
+Expected records: 2502
+Actual records: 2502
+Exact item search test passed.
+
+Keyword: milk
+Expected records: 3186
+Actual records: 3186
+Partial item search test passed.
+
+Matching product names:
+butter milk
+condensed milk
+uht-milk
+whole milk
+Item standardisation test passed.
+Non-existing item search test passed.
+Validation message: Item name cannot be empty.
+Invalid item name test passed.
+All item search tests passed.
+
+========== Date Search ==========
+Transaction date: 2015-07-21
+Expected records: 93
+Actual records: 93
+Existing date search test passed.
+Alternative date format test passed.
+Empty date search test passed.
+Validation message: Invalid date. Use YYYY-MM-DD or DD-MM-YYYY.
+Invalid calendar date test passed.
+Validation message: Invalid date. Use YYYY-MM-DD or DD-MM-YYYY.
+Invalid date format test passed.
+Validation message: Date cannot be empty.
+Empty date input test passed.
+All date search tests passed.
+
+========== Date Range Search ==========
+Start date: 2015-07-01
+End date: 2015-07-31
+Expected records: 1724
+Actual records: 1724
+Valid date range test passed.
+Single-day date range test passed.
+Alternative date range format test passed.
+Empty date range test passed.
+Validation message: Start date cannot be later than end date.
+Reversed date range test passed.
+Validation message: Invalid date. Use YYYY-MM-DD or DD-MM-YYYY.
+Invalid date range input test passed.
+All date range search tests passed.
+
+========== Multiple Criteria Filtering ==========
+
+Expected records: 38765
+Actual records: 38765
+No-filter test passed.
+
+Member and item filter
+Expected records: 1
+Actual records: 1
+Member and item filter test passed.
+
+Item and date range filter
+Expected records: 109
+Actual records: 109
+Item and date range filter test passed.
+
+All filter conditions
+Expected records: 1
+Actual records: 1
+Combined filter test passed.
+
+Start date only
+Expected records: 10223
+Actual records: 10223
+Start date filter test passed.
+
+End date only
+Expected records: 30266
+Actual records: 30266
+End date filter test passed.
+Empty filter result test passed.
+Validation message: Member ID must be greater than zero.
+Invalid member filter test passed.
+Validation message: Start date cannot be later than end date.
+Invalid date range test passed.
+Validation message: Item name cannot be empty.
+Invalid item filter test passed.
+All multiple criteria filter tests passed.
+
+==========================================
+All repository tests passed.
+==========================================
+
+Database connection closed.
+PASSED: test_repository.py
+
+========== test_crud.py ==========
+==========================================
+CRUD Operation Testing
+==========================================
+
+Database connected successfully.
+Database path: :memory:
+Members table is ready.
+Items table is ready.
+Transactions table is ready.
+Basket_items table is ready.
+
+All database tables are ready.
+Transaction date index is ready.
+Basket ID index is ready.
+Item ID index is ready.
+
+All database indexes are ready.
+
+========== Database Tables ==========
+basket_items
+items
+members
+transactions
+
+All required tables exist.
+Foreign key constraints are enabled.
+Database table verification passed.
+
+========== Add Record Tests ==========
+
+--- Test 1: New Purchase Record ---
+New record ID: 1
+Purchase records: [(1, '5001_2026-12-03', 5001, '2026-12-03', 'whole milk')]
+New purchase record test passed.
+New member, item and basket test passed.
+
+--- Test 2: Existing Basket ---
+Table counts: {'members': 1, 'items': 2, 'transactions': 1, 'basket_items': 2}
+Existing basket test passed.
+
+--- Test 3: Existing Item ---
+Table counts: {'members': 2, 'items': 2, 'transactions': 2, 'basket_items': 3}
+Existing item test passed.
+
+--- Test 4: Duplicate Purchase ---
+Original record ID: 1
+New record ID: 4
+Matching records: 2
+Duplicate purchase preservation test passed.
+
+--- Test 5: Input Standardisation ---
+Input standardisation test passed.
+
+--- Test 6: New Basket Date ---
+Table counts: {'members': 2, 'items': 2, 'transactions': 3, 'basket_items': 6}
+New basket date test passed.
+
+--- Test 7: Invalid Member ID ---
+Validation message: Member ID must be greater than zero.
+Invalid member ID test passed.
+
+--- Test 8: Invalid Date ---
+Validation message: Invalid date. Use YYYY-MM-DD or DD-MM-YYYY.
+Invalid date test passed.
+
+--- Test 9: Invalid Item Name ---
+Validation message: Item name cannot be empty.
+Invalid item name test passed.
+
+--- Test 10: Transaction Rollback ---
+Simulated failure: Simulated insert failure
+Before failed operation: {'members': 2, 'items': 2, 'transactions': 3, 'basket_items': 6}
+After failed operation: {'members': 2, 'items': 2, 'transactions': 3, 'basket_items': 6}
+Transaction rollback test passed.
+
+--- Test 11: Database Integrity ---
+Foreign key violations: 0
+Empty baskets: 0
+Database integrity test passed.
+
+Final table counts:
+members: 2
+items: 2
+transactions: 3
+basket_items: 6
+
+All add record tests passed.
+
+========== Update Record Tests ==========
+
+--- Test 1: Update Item Name ---
+Updated record: (7, '6001_2026-12-03', 6001, '2026-12-03', 'bread')
+Update item name test passed.
+
+--- Test 2: Update Transaction Date ---
+Update transaction date test passed.
+
+--- Test 3: Move to Existing Basket ---
+Old basket records: 0
+Move to existing basket test passed.
+
+--- Test 4: Update to New Values ---
+Update to new values test passed.
+
+--- Test 5: Input Standardisation ---
+Update input standardisation test passed.
+
+--- Test 6: Identical Values ---
+Identical values update test passed.
+
+--- Test 7: Invalid Inputs ---
+Validation message: Purchase record does not exist.
+Non-existing record test passed.
+Validation message: Record ID must be greater than zero.
+Invalid record ID test passed.
+Validation message: Record ID must be an integer.
+Invalid record ID type test passed.
+Validation message: Member ID must be greater than zero.
+Invalid member ID test passed.
+Validation message: Invalid date. Use YYYY-MM-DD or DD-MM-YYYY.
+Invalid date test passed.
+Validation message: Item name cannot be empty.
+Invalid item name test passed.
+
+--- Test 8: Update Transaction Rollback ---
+Simulated failure: Simulated update failure
+Before failed operation: {'members': 5, 'items': 4, 'transactions': 6, 'basket_items': 9}
+After failed operation: {'members': 5, 'items': 4, 'transactions': 6, 'basket_items': 9}
+Update transaction rollback test passed.
+
+--- Test 9: Database Integrity ---
+Foreign key violations: 0
+Empty baskets: 0
+Update database integrity test passed.
+
+Final table counts:
+members: 5
+items: 4
+transactions: 6
+basket_items: 9
+
+All update record tests passed.
+
+========== Delete Record Tests ==========
+
+--- Test 1: Delete Duplicate Record ---
+Deleted record ID: 11
+Remaining duplicate ID: 10
+Delete duplicate record test passed.
+
+--- Test 2: Delete Last Basket Record ---
+Deleted record ID: 10
+Original basket: None
+Empty basket cleanup test passed.
+
+--- Test 3: Preserve Members and Items ---
+Remaining member: (7001,)
+Remaining item: ('delete test product',)
+Member and item preservation test passed.
+
+--- Test 4: Non-existing Record ---
+Validation message: Purchase record does not exist.
+Non-existing record test passed.
+
+--- Test 5: Invalid Record IDs ---
+Validation message: Record ID must be greater than zero.
+Negative record ID test passed.
+Validation message: Record ID must be greater than zero.
+Zero record ID test passed.
+Validation message: Record ID must be an integer.
+String record ID test passed.
+Validation message: Record ID must be an integer.
+Boolean record ID test passed.
+Validation message: Record ID must be an integer.
+Empty record ID test passed.
+
+--- Test 6: Delete Transaction Rollback ---
+Simulated failure: Simulated delete failure
+Expected database failure test passed.
+Before failed operation: {'members': 7, 'items': 5, 'transactions': 7, 'basket_items': 10}
+After failed operation: {'members': 7, 'items': 5, 'transactions': 7, 'basket_items': 10}
+Delete transaction rollback test passed.
+
+--- Test 7: Delete After Rollback ---
+Delete after rollback test passed.
+
+--- Test 8: Database Integrity ---
+Foreign key violations: 0
+Empty baskets: 0
+Delete database integrity test passed.
+
+Final table counts:
+members: 7
+items: 5
+transactions: 6
+basket_items: 9
+Final database state test passed.
+
+All delete record tests passed.
+
+==========================================
+All CRUD tests completed successfully.
+==========================================
+
+Database connection closed.
+PASSED: test_crud.py
+
+========== test_analytics.py ==========
+==========================================
+Basket Analytics Testing
+==========================================
+
+========== Small Dataset Tests ==========
+
+Database connected successfully.
+Database path: :memory:
+Members table is ready.
+Items table is ready.
+Transactions table is ready.
+Basket_items table is ready.
+
+All database tables are ready.
+Transaction date index is ready.
+Basket ID index is ready.
+Item ID index is ready.
+
+All database indexes are ready.
+
+--- Test 1: Empty Database ---
+Empty database test passed.
+
+--- Test 2: Dataset Summary ---
+Summary: {'total_records': 5, 'active_members': 2, 'purchased_items': 3, 'total_baskets': 3, 'start_date': '2015-01-01', 'end_date': '2015-01-03'}
+Dataset summary test passed.
+
+--- Test 3: Most Purchased Items ---
+Most purchased items: [('bread', 2), ('whole milk', 2), ('apple', 1)]
+Most purchased items test passed.
+
+--- Test 4: Least Purchased Items ---
+Least purchased items: [('apple', 1), ('bread', 2), ('whole milk', 2)]
+Least purchased items test passed.
+
+--- Test 5: Result Limit ---
+Result limit test passed.
+
+--- Test 6: Invalid Result Limits ---
+Validation message: Limit must be greater than zero.
+Validation message: Limit must be greater than zero.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Validation message: Limit must be greater than zero.
+Validation message: Limit must be greater than zero.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Invalid limit test passed.
+
+--- Test 7: Analytics After Insert ---
+Analytics after insert test passed.
+
+--- Test 8: Analytics After Update ---
+Analytics after update test passed.
+
+--- Test 9: Analytics After Delete ---
+Registered members: 3
+Active members: 2
+Registered items: 4
+Purchased items: 3
+Analytics after delete test passed.
+
+All small dataset tests passed.
+
+Database connection closed.
+
+========== Small Activity Tests ==========
+
+Database connected successfully.
+Database path: :memory:
+Members table is ready.
+Items table is ready.
+Transactions table is ready.
+Basket_items table is ready.
+
+All database tables are ready.
+Transaction date index is ready.
+Basket ID index is ready.
+Item ID index is ready.
+
+All database indexes are ready.
+
+--- Test 1: Empty Activity Data ---
+Empty activity data test passed.
+
+--- Test 2: Most Active Members ---
+Active members: [(1001, 2, 4), (1002, 2, 2), (1003, 1, 1)]
+Most active members test passed.
+
+--- Test 3: Daily Activity ---
+Daily activity: [('2014-12-31', 1, 3), ('2015-01-01', 3, 3), ('2015-01-03', 1, 1)]
+Daily activity test passed.
+
+--- Test 4: Monthly Activity ---
+Monthly activity: [('2014-12', 1, 3), ('2015-01', 4, 4)]
+Monthly activity test passed.
+
+--- Test 5: Invalid Activity Limits ---
+Validation message: Limit must be greater than zero.
+Validation message: Limit must be greater than zero.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Invalid activity limit test passed.
+
+--- Test 6: Activity After CRUD ---
+Activity after update test passed.
+Activity after delete test passed.
+
+All small activity tests passed.
+
+Database connection closed.
+
+========== Small Basket Size Tests ==========
+
+Database connected successfully.
+Database path: :memory:
+Members table is ready.
+Items table is ready.
+Transactions table is ready.
+Basket_items table is ready.
+
+All database tables are ready.
+Transaction date index is ready.
+Basket ID index is ready.
+Item ID index is ready.
+
+All database indexes are ready.
+
+--- Test 1: Empty Basket Data ---
+Empty basket data test passed.
+
+--- Test 2: Single Basket ---
+Single basket test passed.
+
+--- Test 3: Basket Sizes ---
+('1001_2015-01-01', 1001, '2015-01-01', 3, 2)
+('1001_2015-01-03', 1001, '2015-01-03', 2, 2)
+('1002_2015-01-02', 1002, '2015-01-02', 1, 1)
+Basket sizes test passed.
+
+--- Test 4: Basket Size Statistics ---
+Statistics: {'total_baskets': 3, 'total_records': 6, 'mean': 2.0, 'median': 2, 'min': 1, 'max': 3, 'std': 1.0}
+Distribution: [(1, 1), (2, 1), (3, 1)]
+Basket size statistics and distribution test passed.
+
+--- Test 5: Largest Baskets ---
+Largest baskets test passed.
+
+--- Test 6: Invalid Basket Limits ---
+Validation message: Limit must be greater than zero.
+Validation message: Limit must be greater than zero.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Invalid basket limit test passed.
+
+--- Test 7: Basket Sizes After CRUD ---
+Basket sizes after insert test passed.
+Basket sizes after update test passed.
+Basket sizes after delete test passed.
+
+All small basket size tests passed.
+
+Database connection closed.
+
+========== Full Dataset Tests ==========
+All required columns are present.
+
+Dataset loaded successfully.
+
+========== Initial Data Validation ==========
+
+Missing values:
+Member_number      0
+Date               0
+itemDescription    0
+dtype: int64
+
+Original duplicate records: 759
+Duplicate handling policy: Retain duplicates.
+
+Invalid member numbers: 0
+Standardised product names: 823
+Invalid product names: 0
+Invalid or missing dates: 0
+
+Removed invalid records: 0
+
+Date features extracted successfully.
+Basket IDs created successfully.
+
+First five baskets:
+Basket_ID
+1000_2014-06-24                    [whole milk, pastry, salty snack]
+1000_2015-03-15    [sausage, whole milk, semi-finished bread, yog...
+1000_2015-05-27                           [soda, pickled vegetables]
+1000_2015-07-24                       [canned beer, misc. beverages]
+1000_2015-11-25                          [sausage, hygiene articles]
+Name: itemDescription, dtype: object
+
+First five basket summaries:
+         Basket_ID  Member_number       Date  Basket_Size  Unique_Items
+0  1000_2014-06-24           1000 2014-06-24            3             3
+1  1000_2015-03-15           1000 2015-03-15            4             4
+2  1000_2015-05-27           1000 2015-05-27            2             2
+3  1000_2015-07-24           1000 2015-07-24            2             2
+4  1000_2015-11-25           1000 2015-11-25            2             2
+
+Basket size statistics:
+count     14963.0
+mean     2.590724
+std      1.117469
+min           2.0
+25%           2.0
+50%           2.0
+75%           3.0
+max          11.0
+Name: Basket_Size, dtype: Float64
+
+========== Data Quality Verification ==========
+
+Final missing values:
+Member_number      0
+Date               0
+itemDescription    0
+Year               0
+Month              0
+Day                0
+Weekday            0
+Basket_ID          0
+dtype: int64
+
+Duplicate records after cleaning: 759
+
+All data quality checks passed.
+
+Database connected successfully.
+Database path: :memory:
+Members table is ready.
+Items table is ready.
+Transactions table is ready.
+Basket_items table is ready.
+
+All database tables are ready.
+Transaction date index is ready.
+Basket ID index is ready.
+Item ID index is ready.
+
+All database indexes are ready.
+
+Members inserted: 3898
+Items inserted: 167
+Transactions inserted: 14963
+Basket item records inserted: 38765
+
+Data imported successfully.
+Test database initialisation passed.
+
+--- Test 1: Full Dataset Summary ---
+total_records: 38765
+active_members: 3898
+purchased_items: 167
+total_baskets: 14963
+start_date: 2014-01-01
+end_date: 2015-12-30
+Full dataset summary test passed.
+
+--- Test 2: Top 10 Purchased Items ---
+whole milk : 2502
+other vegetables : 1898
+rolls/buns : 1716
+soda : 1514
+yogurt : 1334
+root vegetables : 1071
+tropical fruit : 1032
+bottled water : 933
+sausage : 924
+citrus fruit : 812
+Top 10 purchased items test passed.
+
+--- Test 3: Bottom 10 Purchased Items ---
+kitchen utensil : 1
+preservation products : 1
+baby cosmetics : 3
+bags : 4
+frozen chicken : 5
+make up remover : 5
+rubbing alcohol : 5
+toilet cleaner : 5
+salad dressing : 6
+whisky : 8
+Bottom 10 purchased items test passed.
+
+--- Test 4: Complete Product Frequencies ---
+Total product types: 167
+Total purchase frequency: 38765
+Complete product frequencies test passed.
+
+========== Full Dataset Activity Tests ==========
+
+--- Test 1: Full Member Activity ---
+Top 10 active members:
+Member: 3737 | Baskets: 11 | Purchases: 33
+Member: 2271 | Baskets: 11 | Purchases: 31
+Member: 1379 | Baskets: 11 | Purchases: 28
+Member: 4338 | Baskets: 11 | Purchases: 28
+Member: 2193 | Baskets: 11 | Purchases: 27
+Member: 3180 | Baskets: 10 | Purchases: 36
+Member: 2625 | Baskets: 10 | Purchases: 31
+Member: 3915 | Baskets: 10 | Purchases: 31
+Member: 3872 | Baskets: 10 | Purchases: 30
+Member: 2394 | Baskets: 10 | Purchases: 29
+Full member activity test passed.
+
+--- Test 2: Full Daily Activity ---
+Number of active days: 728
+First five daily results:
+2014-01-01 | Baskets: 21 | Purchases: 48
+2014-01-02 | Baskets: 25 | Purchases: 55
+2014-01-03 | Baskets: 21 | Purchases: 46
+2014-01-04 | Baskets: 17 | Purchases: 39
+2014-01-05 | Baskets: 24 | Purchases: 59
+Total daily baskets: 14963
+Total daily purchases: 38765
+Full daily activity test passed.
+
+--- Test 3: Full Monthly Activity ---
+Number of active months: 24
+2014-01 | Baskets: 665 | Purchases: 1527
+2014-02 | Baskets: 623 | Purchases: 1437
+2014-03 | Baskets: 608 | Purchases: 1411
+2014-04 | Baskets: 678 | Purchases: 1561
+2014-05 | Baskets: 711 | Purchases: 1615
+2014-06 | Baskets: 674 | Purchases: 1570
+2014-07 | Baskets: 680 | Purchases: 1576
+2014-08 | Baskets: 690 | Purchases: 1575
+2014-09 | Baskets: 651 | Purchases: 1472
+2014-10 | Baskets: 697 | Purchases: 1591
+2014-11 | Baskets: 647 | Purchases: 1469
+2014-12 | Baskets: 657 | Purchases: 1473
+2015-01 | Baskets: 622 | Purchases: 1797
+2015-02 | Baskets: 546 | Purchases: 1560
+2015-03 | Baskets: 573 | Purchases: 1722
+2015-04 | Baskets: 566 | Purchases: 1699
+2015-05 | Baskets: 617 | Purchases: 1793
+2015-06 | Baskets: 579 | Purchases: 1694
+2015-07 | Baskets: 578 | Purchases: 1724
+2015-08 | Baskets: 640 | Purchases: 1921
+2015-09 | Baskets: 549 | Purchases: 1587
+2015-10 | Baskets: 569 | Purchases: 1670
+2015-11 | Baskets: 604 | Purchases: 1785
+2015-12 | Baskets: 539 | Purchases: 1536
+Total monthly baskets: 14963
+Total monthly purchases: 38765
+Full monthly activity test passed.
+
+All full dataset activity tests passed.
+
+========== Full Dataset Basket Size Tests ==========
+
+--- Test 1: Full Basket Sizes ---
+Total baskets: 14963
+First five baskets:
+('1000_2014-06-24', 1000, '2014-06-24', 3, 3)
+('1000_2015-03-15', 1000, '2015-03-15', 4, 4)
+('1000_2015-05-27', 1000, '2015-05-27', 2, 2)
+('1000_2015-07-24', 1000, '2015-07-24', 2, 2)
+('1000_2015-11-25', 1000, '2015-11-25', 2, 2)
+Full basket sizes test passed.
+
+--- Test 2: Full Basket Size Statistics ---
+total_baskets: 14963
+total_baskets verification passed.
+total_records: 38765
+total_records verification passed.
+mean: 2.590723785337165
+mean verification passed.
+median: 2
+median verification passed.
+min: 2
+min verification passed.
+max: 11
+max verification passed.
+std: 1.117468700252295
+std verification passed.
+Full basket size statistics test passed.
+
+--- Test 3: Full Basket Size Distribution ---
+Basket size: 2 | Frequency: 10080
+Basket size: 3 | Frequency: 2698
+Basket size: 4 | Frequency: 1390
+Basket size: 5 | Frequency: 344
+Basket size: 6 | Frequency: 175
+Basket size: 7 | Frequency: 80
+Basket size: 8 | Frequency: 145
+Basket size: 9 | Frequency: 50
+Basket size: 11 | Frequency: 1
+Total baskets: 14963
+Total purchase records: 38765
+Full basket size distribution test passed.
+
+--- Test 4: Full Largest Baskets ---
+('1780_2015-07-12', 1780, '2015-07-12', 11, 10)
+('1206_2015-05-15', 1206, '2015-05-15', 9, 8)
+('1213_2015-03-03', 1213, '2015-03-03', 9, 7)
+('1233_2015-03-20', 1233, '2015-03-20', 9, 7)
+('1240_2015-04-14', 1240, '2015-04-14', 9, 8)
+('1290_2015-04-24', 1290, '2015-04-24', 9, 9)
+('1366_2015-05-29', 1366, '2015-05-29', 9, 9)
+('1404_2015-05-03', 1404, '2015-05-03', 9, 8)
+('1407_2015-04-29', 1407, '2015-04-29', 9, 8)
+('1595_2015-10-05', 1595, '2015-10-05', 9, 8)
+Full largest baskets test passed.
+
+All full dataset basket size tests passed.
+
+All full dataset tests passed.
+
+Database connection closed.
+
+==========================================
+All analytics tests completed successfully.
+==========================================
+PASSED: test_analytics.py
+
+========== test_item_graph.py ==========
+==========================================
+Item Co-occurrence Graph Testing
+==========================================
+
+--- Test 1: Empty Graph ---
+Empty graph test passed.
+Empty basket test passed.
+
+--- Test 2: Graph Construction ---
+Graph nodes: ['whole milk', 'bread', 'apple', 'yogurt', 'soda']
+Graph summary: {'node_count': 5, 'edge_count': 5}
+Graph construction test passed.
+
+--- Test 3: Edge Weights ---
+Milk -> Bread: 2
+Bread -> Milk: 2
+Edge weight and duplicate item test passed.
+
+--- Test 4: Frequent Item Pairs ---
+apple + bread : 2
+bread + whole milk : 2
+apple + whole milk : 1
+bread + yogurt : 1
+whole milk + yogurt : 1
+Frequent item pairs test passed.
+
+--- Test 5: Related Item Recommendations ---
+Related items for bread:
+apple : 2
+whole milk : 2
+yogurt : 1
+Related item recommendations test passed.
+
+--- Test 6: Breadth-First Search ---
+BFS starting from apple:
+apple | Depth: 0
+whole milk | Depth: 1
+bread | Depth: 1
+yogurt | Depth: 2
+Breadth-first search test passed.
+
+--- Test 7: Invalid Inputs ---
+Validation message: Limit must be greater than zero.
+Validation message: Limit must be greater than zero.
+Validation message: Limit must be greater than zero.
+Validation message: Limit must be greater than zero.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Validation message: Limit must be an integer.
+Validation message: Maximum depth cannot be negative.
+Validation message: Maximum depth must be an integer.
+Validation message: Maximum depth must be an integer.
+Validation message: Maximum depth must be an integer.
+Validation message: Basket items must be a list or tuple.
+Validation message: Item name cannot be empty.
+Validation message: Item name must be a string.
+Validation message: Item name cannot be empty.
+Validation message: Item name must be a string.
+Invalid input and graph preservation test passed.
+
+--- Test 8: Graph Updates ---
+New edge test passed.
+Existing edge update test passed.
+BFS after graph update test passed.
+
+Final graph summary:
+{'node_count': 5, 'edge_count': 6}
+
+All graph tests passed.
+
+==========================================
+All graph tests completed successfully.
+==========================================
+PASSED: test_item_graph.py
+
+========== test_graph_integration.py ==========
+==========================================
+Item Graph Database Integration Testing
+==========================================
+
+========== Small Graph Integration Tests ==========
+
+Database connected successfully.
+Database path: :memory:
+Members table is ready.
+Items table is ready.
+Transactions table is ready.
+Basket_items table is ready.
+
+All database tables are ready.
+Transaction date index is ready.
+Basket ID index is ready.
+Item ID index is ready.
+
+All database indexes are ready.
+
+--- Test 1: Empty Database ---
+Empty graph integration test passed.
+
+--- Test 2: Graph Construction ---
+Graph summary: {'node_count': 5, 'edge_count': 5}
+Database graph construction test passed.
+
+--- Test 3: Frequent Item Pairs ---
+('apple', 'bread', 2)
+('bread', 'whole milk', 2)
+('apple', 'whole milk', 1)
+('bread', 'yogurt', 1)
+('whole milk', 'yogurt', 1)
+Database frequent item pairs test passed.
+
+--- Test 4: Related Items ---
+Related items for bread: [('apple', 2), ('whole milk', 2), ('yogurt', 1)]
+Database related item recommendations test passed.
+
+--- Test 5: BFS Integration ---
+('apple', 0)
+('whole milk', 1)
+('bread', 1)
+('yogurt', 2)
+Database BFS integration test passed.
+
+--- Test 6: Invalid Inputs ---
+Validation message: Limit must be greater than zero.
+Validation message: Limit must be greater than zero.
+Validation message: Item name cannot be empty.
+Validation message: Maximum depth cannot be negative.
+Validation message: Maximum depth must be an integer.
+Invalid graph integration input test passed.
+
+--- Test 7: Graph Analysis After CRUD ---
+Graph analysis after insert test passed.
+Graph analysis after update test passed.
+Graph analysis after delete test passed.
+
+Final graph summary:
+{'node_count': 5, 'edge_count': 5}
+
+All small graph integration tests passed.
+
+Database connection closed.
+
+========== Full Graph Integration Tests ==========
+All required columns are present.
+
+Dataset loaded successfully.
+
+========== Initial Data Validation ==========
+
+Missing values:
+Member_number      0
+Date               0
+itemDescription    0
+dtype: int64
+
+Original duplicate records: 759
+Duplicate handling policy: Retain duplicates.
+
+Invalid member numbers: 0
+Standardised product names: 823
+Invalid product names: 0
+Invalid or missing dates: 0
+
+Removed invalid records: 0
+
+Date features extracted successfully.
+Basket IDs created successfully.
+
+First five baskets:
+Basket_ID
+1000_2014-06-24                    [whole milk, pastry, salty snack]
+1000_2015-03-15    [sausage, whole milk, semi-finished bread, yog...
+1000_2015-05-27                           [soda, pickled vegetables]
+1000_2015-07-24                       [canned beer, misc. beverages]
+1000_2015-11-25                          [sausage, hygiene articles]
+Name: itemDescription, dtype: object
+
+First five basket summaries:
+         Basket_ID  Member_number       Date  Basket_Size  Unique_Items
+0  1000_2014-06-24           1000 2014-06-24            3             3
+1  1000_2015-03-15           1000 2015-03-15            4             4
+2  1000_2015-05-27           1000 2015-05-27            2             2
+3  1000_2015-07-24           1000 2015-07-24            2             2
+4  1000_2015-11-25           1000 2015-11-25            2             2
+
+Basket size statistics:
+count     14963.0
+mean     2.590724
+std      1.117469
+min           2.0
+25%           2.0
+50%           2.0
+75%           3.0
+max          11.0
+Name: Basket_Size, dtype: Float64
+
+========== Data Quality Verification ==========
+
+Final missing values:
+Member_number      0
+Date               0
+itemDescription    0
+Year               0
+Month              0
+Day                0
+Weekday            0
+Basket_ID          0
+dtype: int64
+
+Duplicate records after cleaning: 759
+
+All data quality checks passed.
+
+Database connected successfully.
+Database path: :memory:
+Members table is ready.
+Items table is ready.
+Transactions table is ready.
+Basket_items table is ready.
+
+All database tables are ready.
+Transaction date index is ready.
+Basket ID index is ready.
+Item ID index is ready.
+
+All database indexes are ready.
+
+Members inserted: 3898
+Items inserted: 167
+Transactions inserted: 14963
+Basket item records inserted: 38765
+
+Data imported successfully.
+Test database initialisation passed.
+
+--- Test 1: Full Graph Construction ---
+Graph nodes: 167
+Graph edges: 6260
+Total pair occurrences: 37686
+Full graph construction test passed.
+
+--- Test 2: Full Frequent Item Pairs ---
+Top 10 frequent item pairs:
+other vegetables + whole milk : 222
+rolls/buns + whole milk : 209
+soda + whole milk : 174
+whole milk + yogurt : 167
+other vegetables + rolls/buns : 158
+other vegetables + soda : 145
+sausage + whole milk : 134
+tropical fruit + whole milk : 123
+other vegetables + yogurt : 121
+rolls/buns + soda : 121
+Total actual edge weight: 37686
+Full frequent item pairs test passed.
+
+--- Test 3: Full Item Recommendations ---
+Top 10 related items for whole milk:
+other vegetables : 222
+rolls/buns : 209
+soda : 174
+yogurt : 167
+sausage : 134
+tropical fruit : 123
+root vegetables : 113
+bottled beer : 107
+bottled water : 107
+citrus fruit : 107
+Verified product recommendations: 167
+Full item recommendations test passed.
+
+--- Test 4: Full BFS ---
+Starting item: whole milk
+Reachable items: 167
+Maximum depth: 2
+Depth: 0 | Items: 1
+Depth: 1 | Items: 155
+Depth: 2 | Items: 11
+Full BFS and database preservation test passed.
+
+All full graph integration tests passed.
+
+Database connection closed.
+
+==========================================
+All graph integration tests completed successfully.
+==========================================
+PASSED: test_graph_integration.py
+
+========== test_visualisation.py ==========
+==========================================
+Basket Visualisation Testing
+==========================================
+
+========== Small Visualisation Tests ==========
+
+Database connected successfully.
+Database path: :memory:
+Members table is ready.
+Items table is ready.
+Transactions table is ready.
+Basket_items table is ready.
+
+All database tables are ready.
+Transaction date index is ready.
+Basket ID index is ready.
+Item ID index is ready.
+
+All database indexes are ready.
+
+--- Test 1: Empty Charts ---
+Empty chart passed.
+Empty chart passed.
+Empty chart passed.
+Empty chart passed.
+Empty chart passed.
+
+--- Test 2: Product Frequency Chart ---
+Product names: ['bread', 'whole milk', 'apple', 'yogurt']
+Bar values: [np.int64(2), np.int64(2), np.int64(1), np.int64(1)]
+Product frequency chart test passed.
+
+--- Test 3: Monthly Activity Chart ---
+Months: ['2015-01', '2015-02']
+Monthly purchases: [np.int64(4), np.int64(2)]
+Monthly baskets: [np.int64(2), np.int64(1)]
+Monthly activity chart test passed.
+
+--- Test 4: Active Member Chart ---
+Member IDs: ['1001', '1002']
+Member basket counts: [np.float64(2.0), np.float64(1.0)]
+Member purchase counts: [np.float64(5.0), np.float64(1.0)]
+Active member dumbbell chart test passed.
+
+--- Test 5: Basket Size Distribution ---
+Basket proportions: [np.float64(0.3333333333333333), np.float64(0.3333333333333333), np.float64(0.3333333333333333)]
+Basket size labels: ['1 item: 1 (33.3%)', '2 items: 1 (33.3%)', '3 items: 1 (33.3%)']
+Basket size donut chart test passed.
+Grouped basket labels: ['1 item: 1 (20.0%)', '2 items: 1 (20.0%)', '3 items: 1 (20.0%)', '5+ items: 2 (40.0%)']
+Large basket grouping test passed.
+
+--- Test 6: Item Network ---
+Network labels: ['1', 'bread', 'whole milk', 'Edge weight = number of shared baskets']
+Network edges: 1
+Item network chart test passed.
+
+--- Test 7: PNG Export ---
+PNG export test passed.
+
+--- Test 8: Database Preservation ---
+Database preservation test passed.
+
+All small visualisation tests passed.
+
+Database connection closed.
+
+========== Real Database Visualisation ==========
+Database path: C:\Users\Admin（无密码）\PycharmProjects\IndividualProject\supermarket.db
+Connection mode: Read-only
+Total purchase records: 38765
+Total baskets: 14963
+Purchased items: 167
+top_purchased_items.png passed.
+Saved: C:\Users\Admin（无密码）\PycharmProjects\IndividualProject\charts\top_purchased_items.png
+monthly_activity.png passed.
+Saved: C:\Users\Admin（无密码）\PycharmProjects\IndividualProject\charts\monthly_activity.png
+most_active_members.png passed.
+Saved: C:\Users\Admin（无密码）\PycharmProjects\IndividualProject\charts\most_active_members.png
+basket_size_distribution.png passed.
+Saved: C:\Users\Admin（无密码）\PycharmProjects\IndividualProject\charts\basket_size_distribution.png
+item_network.png passed.
+Saved: C:\Users\Admin（无密码）\PycharmProjects\IndividualProject\charts\item_network.png
+
+Total charts generated: 5
+Real database visualisation test passed.
+
+All real database charts generated successfully.
+Read-only database connection closed.
+
+==========================================
+All visualisation tests completed successfully.
+==========================================
+PASSED: test_visualisation.py
+
+========== test_streamlit.py ==========
+python.exe : 2026-12-10 17:58:55.226 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing Sc
+riptRunContext! This warning can be ignored when running in bare mode.
+所在位置 行:6 字符: 5
++     & .\.venv\Scripts\python.exe $test 2>&1 |
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-10 17:5...g in bare mode.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+=========================================
+BasketIQ Full Streamlit System Testing
+=========================================
+
+Database connected successfully.
+Database path: C:\Users\ADMIN~4\AppData\Local\Temp\tmpt984fn89\test_supermarket.db
+Members table is ready.
+Items table is ready.
+Transactions table is ready.
+Basket_items table is ready.
+
+All database tables are ready.
+Transaction date index is ready.
+Basket ID index is ready.
+Item ID index is ready.
+
+All database indexes are ready.
+
+Database connection closed.
+
+--- Test 1: Dashboard ---
+Dashboard test passed.
+
+--- Test 2: Navigation ---
+Purchase Records navigation passed.
+Manage Records navigation passed.
+Basket Analytics navigation passed.
+Item Relationships navigation passed.
+Visualisations navigation passed.
+Data & Reports navigation passed.
+Overview navigation passed.
+
+--- Test 3: Combined Filters ---
+Combined filter test passed.
+
+--- Test 4: Invalid Input ---
+Invalid filter test passed.
+
+--- Test 5: Add Record ---
+Add record test passed.
+Duplicate submission prevention test passed.
+
+--- Test 6: Update Record ---
+Update record test passed.
+
+--- Test 7: Delete Record ---
+Delete confirmation protection passed.
+Delete record test passed.
+
+--- Test 8: Basket Analytics ---
+Dataset Summary passed.
+Most Purchased Items passed.
+Least Purchased Items passed.
+Most Active Members passed.
+Daily Activity passed.
+Monthly Activity passed.
+Basket Size Analysis passed.
+
+--- Test 9: Graph Algorithms ---
+Frequent Item Pairs passed.
+Related Item Recommendations passed.
+Breadth-First Search (BFS) passed.
+
+--- Test 10: Visualisations ---
+Top Purchased Items page passed.
+Monthly Activity page passed.
+Most Active Members page passed.
+Basket Size Distribution page passed.
+Item Co-occurrence Network page passed.
+
+--- Test 11: Report Export ---
+Report ZIP export test passed.
+
+--- Test 12: Activity Log ---
+Activity log test passed.
+Application database preservation test passed.
+
+--- Test 13: Dataset Import Validation ---
+All required columns are present.
+
+Dataset loaded successfully.
+
+========== Initial Data Validation ==========
+
+Missing values:
+Member_number      0
+Date               0
+itemDescription    0
+dtype: int64
+
+Original duplicate records: 0
+Duplicate handling policy: Retain duplicates.
+
+Invalid member numbers: 0
+Standardised product names: 0
+Invalid product names: 0
+Invalid or missing dates: 1
+
+Removed invalid records: 1
+
+Date features extracted successfully.
+Basket IDs created successfully.
+
+First five baskets:
+Basket_ID
+2001_2015-01-01    [bread, whole milk]
+Name: itemDescription, dtype: object
+
+First five basket summaries:
+         Basket_ID  Member_number       Date  Basket_Size  Unique_Items
+0  2001_2015-01-01           2001 2015-01-01            2             2
+
+Basket size statistics:
+count     1.0
+mean      2.0
+std      <NA>
+min       2.0
+25%       2.0
+50%       2.0
+75%       2.0
+max       2.0
+Name: Basket_Size, dtype: Float64
+
+========== Data Quality Verification ==========
+
+Final missing values:
+Member_number      0
+Date               0
+itemDescription    0
+Year               0
+Month              0
+Day                0
+Weekday            0
+Basket_ID          0
+dtype: int64
+
+Duplicate records after cleaning: 0
+
+All data quality checks passed.
+Invalid dataset rejection test passed.
+
+--- Test 14: Import Rollback ---
+All required columns are present.
+
+Dataset loaded successfully.
+
+========== Initial Data Validation ==========
+
+Missing values:
+Member_number      0
+Date               0
+itemDescription    0
+dtype: int64
+
+Original duplicate records: 0
+Duplicate handling policy: Retain duplicates.
+
+Invalid member numbers: 0
+Standardised product names: 0
+Invalid product names: 0
+Invalid or missing dates: 0
+
+Removed invalid records: 0
+
+Date features extracted successfully.
+Basket IDs created successfully.
+
+First five baskets:
+Basket_ID
+2001_2015-01-01    [bread, whole milk]
+2002_2015-01-02        [apple, yogurt]
+Name: itemDescription, dtype: object
+
+First five basket summaries:
+         Basket_ID  Member_number       Date  Basket_Size  Unique_Items
+0  2001_2015-01-01           2001 2015-01-01            2             2
+1  2002_2015-01-02           2002 2015-01-02            2             2
+
+Basket size statistics:
+count    2.0
+mean     2.0
+std      0.0
+min      2.0
+25%      2.0
+50%      2.0
+75%      2.0
+max      2.0
+Name: Basket_Size, dtype: Float64
+
+========== Data Quality Verification ==========
+
+Final missing values:
+Member_number      0
+Date               0
+itemDescription    0
+Year               0
+Month              0
+Day                0
+Weekday            0
+Basket_ID          0
+dtype: int64
+
+Duplicate records after cleaning: 0
+
+All data quality checks passed.
+
+Database connected successfully.
+Database path: :memory:
+Members table is ready.
+Items table is ready.
+Transactions table is ready.
+Basket_items table is ready.
+
+All database tables are ready.
+Transaction date index is ready.
+Basket ID index is ready.
+Item ID index is ready.
+
+All database indexes are ready.
+
+Members inserted: 2
+Items inserted: 4
+Transactions inserted: 2
+Basket item records inserted: 4
+
+Data imported successfully.
+
+========== Database Integrity Verification ==========
+
+--- Record Count Verification ---
+members: Expected = 2, Actual = 2
+items: Expected = 4, Actual = 4
+transactions: Expected = 2, Actual = 2
+basket_items: Expected = 4, Actual = 4
+Record count verification passed.
+
+--- Foreign Key Integrity ---
+Foreign key violations: 0
+Foreign key verification passed.
+
+--- Basket Completeness ---
+Empty baskets: 0
+Basket completeness verification passed.
+
+--- Data Consistency ---
+Database records match cleaned data.
+Data consistency verification passed.
+
+--- Duplicate Preservation ---
+Expected duplicate records: 0
+Actual duplicate records: 0
+Duplicate preservation verification passed.
+
+All database integrity checks passed.
+
+Database connection closed.
+Import rollback test passed.
+
+--- Test 15: Successful Import ---
+All required columns are present.
+
+Dataset loaded successfully.
+
+========== Initial Data Validation ==========
+
+Missing values:
+Member_number      0
+Date               0
+itemDescription    0
+dtype: int64
+
+Original duplicate records: 0
+Duplicate handling policy: Retain duplicates.
+
+Invalid member numbers: 0
+Standardised product names: 0
+Invalid product names: 0
+Invalid or missing dates: 0
+
+Removed invalid records: 0
+
+Date features extracted successfully.
+Basket IDs created successfully.
+
+First five baskets:
+Basket_ID
+2001_2015-01-01    [bread, whole milk]
+2002_2015-01-02        [apple, yogurt]
+Name: itemDescription, dtype: object
+
+First five basket summaries:
+         Basket_ID  Member_number       Date  Basket_Size  Unique_Items
+0  2001_2015-01-01           2001 2015-01-01            2             2
+1  2002_2015-01-02           2002 2015-01-02            2             2
+
+Basket size statistics:
+count    2.0
+mean     2.0
+std      0.0
+min      2.0
+25%      2.0
+50%      2.0
+75%      2.0
+max      2.0
+Name: Basket_Size, dtype: Float64
+
+========== Data Quality Verification ==========
+
+Final missing values:
+Member_number      0
+Date               0
+itemDescription    0
+Year               0
+Month              0
+Day                0
+Weekday            0
+Basket_ID          0
+dtype: int64
+
+Duplicate records after cleaning: 0
+
+All data quality checks passed.
+
+Database connected successfully.
+Database path: :memory:
+Members table is ready.
+Items table is ready.
+Transactions table is ready.
+Basket_items table is ready.
+
+All database tables are ready.
+Transaction date index is ready.
+Basket ID index is ready.
+Item ID index is ready.
+
+All database indexes are ready.
+
+Members inserted: 2
+Items inserted: 4
+Transactions inserted: 2
+Basket item records inserted: 4
+
+Data imported successfully.
+
+========== Database Integrity Verification ==========
+
+--- Record Count Verification ---
+members: Expected = 2, Actual = 2
+items: Expected = 4, Actual = 4
+transactions: Expected = 2, Actual = 2
+basket_items: Expected = 4, Actual = 4
+Record count verification passed.
+
+--- Foreign Key Integrity ---
+Foreign key violations: 0
+Foreign key verification passed.
+
+--- Basket Completeness ---
+Empty baskets: 0
+Basket completeness verification passed.
+
+--- Data Consistency ---
+Database records match cleaned data.
+Data consistency verification passed.
+
+--- Duplicate Preservation ---
+Expected duplicate records: 0
+Actual duplicate records: 0
+Duplicate preservation verification passed.
+
+All database integrity checks passed.
+
+Database connection closed.
+Dataset replacement test passed.
+
+--- Test 16: Database Integrity ---
+Database backup and integrity test passed.
+
+--- Test 17: CSV Export ---
+CSV export test passed.
+
+=========================================
+All Streamlit system tests passed.
+=========================================
+PASSED: test_streamlit.py
